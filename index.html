@@ -480,7 +480,63 @@ width:0;
 transition:.3s;
 }
 
-/* PDF READER */
+<!-- ADVANCED PDF READER -->
+
+<div class="reader" id="reader">
+
+    <div class="reader-header">
+
+        <button onclick="closeReader()">✕ إغلاق</button>
+
+        <div class="reader-info" id="readerTitle">
+            الكتاب
+        </div>
+
+        <div class="reader-tools">
+
+            <button onclick="fitWidth()">↔ عرض</button>
+
+            <button onclick="fitPage()">▣ ملاءمة</button>
+
+            <button onclick="changeZoom(-0.2)">−</button>
+
+            <button onclick="changeZoom(0.2)">+</button>
+
+        </div>
+
+    </div>
+
+    <div class="reader-content" id="readerContent">
+
+        <canvas id="pdfCanvas"></canvas>
+
+    </div>
+
+    <div class="reader-footer">
+
+        <button onclick="changePage(-1)">السابق</button>
+
+        <div class="page-counter">
+
+            <input
+                type="number"
+                id="pageInput"
+                min="1"
+                value="1"
+                onchange="goToPage()"
+            >
+
+            <span>/</span>
+
+            <span id="totalPages">1</span>
+
+        </div>
+
+        <button onclick="changePage(1)">التالي</button>
+
+    </div>
+
+</div>
 
 .reader {
 position:fixed;
