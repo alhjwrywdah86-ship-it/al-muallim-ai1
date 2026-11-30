@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17264f">
 <title>المدرس الذكي | AL-MUALLIM AI</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -12,7 +13,7 @@
 
 :root {
 --bg:#f4f6fb;
---white:#ffffff;
+--white:#fff;
 --primary:#263c80;
 --secondary:#4058b5;
 --gold:#e6ad35;
@@ -48,7 +49,7 @@ display:flex;
 min-height:100vh;
 }
 
-/* SIDEBAR */
+/* القائمة الجانبية */
 
 .sidebar {
 width:250px;
@@ -61,6 +62,7 @@ top:0;
 bottom:0;
 z-index:20;
 overflow-y:auto;
+transition:.3s;
 }
 
 .logo {
@@ -70,20 +72,20 @@ border-bottom:1px solid #ffffff20;
 }
 
 .logo-icon {
-width:55px;
-height:55px;
+width:65px;
+height:65px;
 background:linear-gradient(135deg,#e9b94d,#d58b17);
-border-radius:17px;
+border-radius:18px;
 display:flex;
 align-items:center;
 justify-content:center;
-font-size:29px;
+font-size:34px;
 margin:auto auto 12px;
 }
 
 .logo h2 {
 font-family:'Aref Ruqaa',serif;
-font-size:27px;
+font-size:29px;
 color:#f4c65d;
 }
 
@@ -96,13 +98,13 @@ letter-spacing:2px;
 
 .menu-title {
 color:#8799c3;
-font-size:11px;
+font-size:12px;
 padding:25px 12px 10px;
 }
 
 .nav-btn {
 width:100%;
-padding:12px;
+padding:13px;
 border:0;
 background:transparent;
 color:#d4dcef;
@@ -115,13 +117,14 @@ align-items:center;
 gap:12px;
 }
 
-.nav-btn:hover,.nav-btn.active {
+.nav-btn:hover,
+.nav-btn.active {
 background:#ffffff18;
 color:#f3c75e;
 }
 
 .nav-btn span {
-font-size:19px;
+font-size:20px;
 }
 
 .sidebar-footer {
@@ -133,7 +136,7 @@ color:#aab9db;
 text-align:center;
 }
 
-/* MAIN */
+/* المحتوى الرئيسي */
 
 .main {
 width:calc(100% - 250px);
@@ -179,43 +182,47 @@ place-items:center;
 font-size:20px;
 }
 
+/* الترحيب */
+
 .welcome {
 background:linear-gradient(120deg,#263c80,#526ac0);
-padding:30px;
-border-radius:20px;
+padding:35px;
+border-radius:22px;
 color:white;
 margin-bottom:25px;
-position:relative;
-overflow:hidden;
 }
 
 .welcome h1 {
 font-family:'Aref Ruqaa',serif;
-font-size:32px;
-margin-bottom:8px;
+font-size:35px;
+margin-bottom:10px;
 }
 
 .welcome p {
-font-size:13px;
+font-size:15px;
+line-height:2;
 color:#e0e7ff;
 }
 
 .welcome-badge {
 display:inline-block;
 margin-top:20px;
-padding:8px 16px;
-border-radius:8px;
+padding:12px 20px;
+border:0;
+border-radius:10px;
 background:#e8b744;
 color:#17264f;
 font-weight:800;
-font-size:12px;
+font-size:14px;
 }
 
 .section-title {
-font-size:19px;
+font-size:21px;
 font-weight:800;
-margin:25px 0 15px;
+margin:28px 0 17px;
 }
+
+/* الإحصائيات */
 
 .stats {
 display:grid;
@@ -225,28 +232,28 @@ gap:15px;
 
 .stat {
 background:white;
-padding:20px;
-border-radius:15px;
+padding:23px;
+border-radius:17px;
 border:1px solid var(--border);
 }
 
 .stat-icon {
-font-size:25px;
+font-size:30px;
 margin-bottom:10px;
 }
 
 .stat strong {
-font-size:25px;
+font-size:28px;
 display:block;
 color:var(--primary);
 }
 
 .stat small {
 color:var(--muted);
-font-size:12px;
+font-size:13px;
 }
 
-/* BUTTONS */
+/* الأزرار */
 
 .primary-btn {
 border:0;
@@ -275,7 +282,7 @@ padding:9px 13px;
 border-radius:8px;
 }
 
-/* LIBRARY */
+/* المكتبة */
 
 .toolbar {
 display:flex;
@@ -287,7 +294,7 @@ margin-bottom:20px;
 }
 
 .search {
-padding:12px 15px;
+padding:13px 15px;
 border:1px solid var(--border);
 border-radius:10px;
 background:white;
@@ -327,13 +334,13 @@ margin-bottom:15px;
 
 .book-card h3 {
 font-size:15px;
-margin-bottom:7px;
+margin-bottom:9px;
 }
 
 .book-card p {
-font-size:11px;
+font-size:12px;
 color:var(--muted);
-margin-bottom:5px;
+margin-bottom:6px;
 }
 
 .book-actions {
@@ -345,10 +352,10 @@ margin-top:15px;
 .book-actions button {
 flex:1;
 font-size:11px;
-padding:9px 5px;
+padding:10px 5px;
 }
 
-/* EMPTY */
+/* لا توجد كتب */
 
 .empty {
 background:white;
@@ -365,7 +372,7 @@ margin-bottom:12px;
 }
 
 .empty h3 {
-font-size:16px;
+font-size:17px;
 margin-bottom:8px;
 }
 
@@ -374,7 +381,7 @@ font-size:12px;
 color:var(--muted);
 }
 
-/* SECTIONS */
+/* الأقسام */
 
 .page-section {
 display:none;
@@ -384,7 +391,7 @@ display:none;
 display:block;
 }
 
-/* MODAL */
+/* نافذة إضافة الكتاب */
 
 .modal {
 display:none;
@@ -428,7 +435,7 @@ font-size:20px;
 }
 
 .form-group {
-margin-bottom:15px;
+margin-bottom:16px;
 }
 
 .form-group label {
@@ -438,16 +445,18 @@ font-weight:700;
 margin-bottom:7px;
 }
 
-.form-group input,.form-group select {
+.form-group input,
+.form-group select {
 width:100%;
-padding:12px;
+padding:13px;
 border:1px solid var(--border);
 border-radius:9px;
 outline:none;
 background:white;
 }
 
-.form-group input:focus,.form-group select:focus {
+.form-group input:focus,
+.form-group select:focus {
 border-color:var(--secondary);
 }
 
@@ -464,79 +473,7 @@ margin-top:12px;
 max-width:100%;
 }
 
-.progress {
-height:7px;
-background:#edf0f6;
-border-radius:10px;
-overflow:hidden;
-margin-top:12px;
-display:none;
-}
-
-.progress div {
-height:100%;
-background:var(--green);
-width:0;
-transition:.3s;
-}
-
-<!-- ADVANCED PDF READER -->
-
-<div class="reader" id="reader">
-
-    <div class="reader-header">
-
-        <button onclick="closeReader()">✕ إغلاق</button>
-
-        <div class="reader-info" id="readerTitle">
-            الكتاب
-        </div>
-
-        <div class="reader-tools">
-
-            <button onclick="fitWidth()">↔ عرض</button>
-
-            <button onclick="fitPage()">▣ ملاءمة</button>
-
-            <button onclick="changeZoom(-0.2)">−</button>
-
-            <button onclick="changeZoom(0.2)">+</button>
-
-        </div>
-
-    </div>
-
-    <div class="reader-content" id="readerContent">
-
-        <canvas id="pdfCanvas"></canvas>
-
-    </div>
-
-    <div class="reader-footer">
-
-        <button onclick="changePage(-1)">السابق</button>
-
-        <div class="page-counter">
-
-            <input
-                type="number"
-                id="pageInput"
-                min="1"
-                value="1"
-                onchange="goToPage()"
-            >
-
-            <span>/</span>
-
-            <span id="totalPages">1</span>
-
-        </div>
-
-        <button onclick="changePage(1)">التالي</button>
-
-    </div>
-
-</div>
+/* عارض PDF */
 
 .reader {
 position:fixed;
@@ -563,29 +500,53 @@ flex-wrap:wrap;
 }
 
 .reader-header button {
-padding:8px 12px;
+padding:9px 12px;
 border:0;
-border-radius:7px;
+border-radius:8px;
 background:#ffffff20;
 color:white;
+font-size:13px;
 }
 
 .reader-info {
-font-size:12px;
+font-size:13px;
+font-weight:700;
+flex:1;
+text-align:center;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+}
+
+.reader-tools {
+display:flex;
+align-items:center;
+gap:6px;
+flex-wrap:wrap;
+}
+
+.reader-tools button {
+background:#ffffff20;
+color:white;
+border:0;
+border-radius:8px;
+padding:9px 12px;
 }
 
 .reader-content {
 flex:1;
 overflow:auto;
-padding:20px 10px;
-text-align:center;
+padding:15px 8px;
+display:flex;
+justify-content:center;
+align-items:flex-start;
 }
 
 #pdfCanvas {
 background:white;
-box-shadow:0 3px 15px #0002;
-max-width:100%;
+max-width:none;
 height:auto;
+box-shadow:0 3px 18px #0002;
 }
 
 .reader-footer {
@@ -595,110 +556,38 @@ display:flex;
 justify-content:center;
 align-items:center;
 gap:15px;
+direction:ltr;
 }
 
 .reader-footer button {
 background:var(--primary);
 color:white;
 border:0;
-padding:9px 16px;
-border-radius:8px;
-}
-/* ADVANCED PDF READER */
-
-.reader-tools {
-    display:flex;
-    align-items:center;
-    gap:6px;
-    flex-wrap:wrap;
-}
-
-.reader-tools button {
-    padding:9px 12px;
-    border:0;
-    border-radius:8px;
-    background:#ffffff20;
-    color:white;
-    font-size:12px;
-}
-
-.reader-content {
-    flex:1;
-    overflow:auto;
-    padding:15px 8px;
-    text-align:center;
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-}
-
-#pdfCanvas {
-    background:white;
-    max-width:none;
-    height:auto;
-    box-shadow:0 3px 18px #0002;
-}
-
-.reader-footer {
-    background:white;
-    padding:12px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    gap:15px;
-    direction:ltr;
+padding:11px 17px;
+border-radius:9px;
+font-size:13px;
 }
 
 .page-counter {
-    display:flex;
-    align-items:center;
-    gap:8px;
-    direction:ltr;
-    font-size:17px;
-    font-weight:700;
+display:flex;
+align-items:center;
+gap:8px;
+direction:ltr;
+font-size:17px;
+font-weight:800;
 }
 
 #pageInput {
-    width:65px;
-    padding:9px 5px;
-    text-align:center;
-    border:1px solid #dce2f0;
-    border-radius:8px;
-    font-size:16px;
-    direction:ltr;
+width:65px;
+padding:9px 5px;
+text-align:center;
+border:1px solid #dce2f0;
+border-radius:8px;
+font-size:16px;
+direction:ltr;
 }
 
-.reader-footer button {
-    background:#263c80;
-    color:white;
-    border:0;
-    padding:10px 16px;
-    border-radius:9px;
-    font-size:13px;
-}
-
-@media(max-width:500px) {
-
-    .reader-header {
-        padding:10px 6px;
-        gap:6px;
-    }
-
-    .reader-info {
-        font-size:11px;
-        max-width:120px;
-        overflow:hidden;
-        text-overflow:ellipsis;
-        white-space:nowrap;
-    }
-
-    .reader-tools button {
-        padding:8px;
-        font-size:11px;
-    }
-
-    }
-/* TOAST */
+/* الإشعارات */
 
 .toast {
 position:fixed;
@@ -720,6 +609,8 @@ text-align:center;
 transform:translateX(-50%) translateY(0);
 }
 
+/* قائمة الهاتف */
+
 .mobile-menu {
 display:none;
 background:var(--primary);
@@ -729,6 +620,8 @@ padding:9px 13px;
 border-radius:8px;
 font-size:20px;
 }
+
+/* الهاتف */
 
 @media(max-width:800px) {
 
@@ -801,12 +694,56 @@ width:100%;
 justify-content:center;
 }
 
+.reader-info {
+order:1;
+flex-basis:100%;
+}
+
+.reader-tools {
+justify-content:center;
+}
+
+}
+
+@media(max-width:500px) {
+
+.reader-header {
+padding:9px 5px;
+gap:7px;
+}
+
+.reader-header button {
+padding:8px;
+font-size:11px;
+}
+
+.reader-tools button {
+padding:8px;
+font-size:11px;
+}
+
+.reader-footer {
+gap:8px;
+padding:10px 5px;
+}
+
+.reader-footer button {
+padding:10px;
+font-size:11px;
+}
+
+#pageInput {
+width:52px;
+}
+
 }
 
 @media(max-width:380px) {
+
 .book-grid {
 grid-template-columns:1fr;
 }
+
 }
 
 </style>
@@ -815,6 +752,8 @@ grid-template-columns:1fr;
 <body>
 
 <div class="app">
+
+<!-- القائمة الجانبية -->
 
 <aside class="sidebar" id="sidebar">
 
@@ -865,6 +804,8 @@ AL-MUALLIM AI<br>
 
 </aside>
 
+<!-- المحتوى -->
+
 <main class="main">
 
 <header class="topbar">
@@ -887,7 +828,7 @@ AL-MUALLIM AI<br>
 
 </header>
 
-<!-- DASHBOARD -->
+<!-- لوحة التحكم -->
 
 <section class="page-section active" id="dashboard">
 
@@ -918,7 +859,7 @@ AL-MUALLIM AI<br>
 
 <div class="stat">
 <div class="stat-icon">📄</div>
-<strong id="totalPages">0</strong>
+<strong id="totalSavedPages">0</strong>
 <small>الصفحات المحفوظة</small>
 </div>
 
@@ -936,7 +877,7 @@ AL-MUALLIM AI<br>
 
 </section>
 
-<!-- LIBRARY -->
+<!-- المكتبة -->
 
 <section class="page-section" id="library">
 
@@ -969,7 +910,7 @@ oninput="renderBooks()"
 </main>
 </div>
 
-<!-- ADD BOOK MODAL -->
+<!-- نافذة إضافة كتاب -->
 
 <div class="modal" id="addModal">
 
@@ -992,7 +933,9 @@ oninput="renderBooks()"
 
 <div class="form-group">
 <label>المادة الدراسية</label>
+
 <select id="bookSubject" required>
+
 <option value="">اختر المادة</option>
 <option>اللغة العربية</option>
 <option>الرياضيات</option>
@@ -1005,6 +948,7 @@ oninput="renderBooks()"
 <option>الجغرافيا</option>
 <option>التربية الإسلامية</option>
 <option>مواد أخرى</option>
+
 </select>
 </div>
 
@@ -1039,10 +983,6 @@ required
 
 </div>
 
-<div class="progress" id="progress">
-<div id="progressBar"></div>
-</div>
-
 </div>
 
 <button class="primary-btn" type="submit" style="width:100%">
@@ -1053,303 +993,57 @@ required
 </div>
 </div>
 
-// ADVANCED PDF READER
+<!-- عارض PDF -->
 
-let currentPDF = null;
-let currentPage = 1;
-let currentBookId = null;
+<div class="reader" id="reader">
 
-let zoom = 1.2;
-let renderTask = null;
+<div class="reader-header">
 
-let fitMode = 'width';
+<button onclick="closeReader()">✕ إغلاق</button>
 
-async function openBook(id) {
+<div class="reader-info" id="readerTitle">
+الكتاب
+</div>
 
-    const book = books.find(b => b.id === id);
+<div class="reader-tools">
 
-    if (!book) return;
+<button onclick="fitWidth()">↔ عرض</button>
 
-    try {
+<button onclick="fitPage()">▣ ملاءمة</button>
 
-        document.getElementById('reader').classList.add('show');
+<button onclick="changeZoom(-0.2)">−</button>
 
-        document.getElementById('readerTitle').textContent = book.name;
+<button onclick="changeZoom(0.2)">+</button>
 
-        currentBookId = id;
+</div>
 
-        currentPage = Math.min(
-            Math.max(1, book.lastPage || 1),
-            book.pages
-        );
+</div>
 
-        currentPDF = await pdfjsLib.getDocument({
-            data: book.file.slice(0)
-        }).promise;
+<div class="reader-content" id="readerContent">
 
-        document.getElementById('totalPages').textContent =
-            currentPDF.numPages;
+<canvas id="pdfCanvas"></canvas>
 
-        fitMode = 'width';
+</div>
 
-        await renderPDFPage();
-
-    } catch (e) {
-
-        console.error(e);
-
-        closeReader();
-
-        showToast('تعذر فتح الكتاب');
-
-    }
-
-}
-
-
-// رسم الصفحة
-
-async function renderPDFPage() {
-
-    if (!currentPDF) return;
-
-    if (renderTask) {
-
-        try {
-            renderTask.cancel();
-        } catch(e) {}
-
-    }
-
-    const page = await currentPDF.getPage(currentPage);
-
-    const baseViewport = page.getViewport({
-        scale: 1
-    });
-
-    const container = document.getElementById('readerContent');
-
-    const availableWidth = container.clientWidth - 25;
-
-    const availableHeight = container.clientHeight - 25;
-
-    if (fitMode === 'width') {
-
-        zoom = availableWidth / baseViewport.width;
-
-    }
-
-    if (fitMode === 'page') {
-
-        const widthScale = availableWidth / baseViewport.width;
-
-        const heightScale = availableHeight / baseViewport.height;
-
-        zoom = Math.min(widthScale, heightScale);
-
-    }
-
-    zoom = Math.max(0.2, Math.min(zoom, 4));
-
-    const viewport = page.getViewport({
-        scale: zoom
-    });
-
-    const canvas = document.getElementById('pdfCanvas');
-
-    const context = canvas.getContext('2d');
-
-    const pixelRatio = window.devicePixelRatio || 1;
-
-    canvas.width = Math.floor(viewport.width * pixelRatio);
-
-    canvas.height = Math.floor(viewport.height * pixelRatio);
-
-    canvas.style.width = viewport.width + 'px';
-
-    canvas.style.height = viewport.height + 'px';
-
-    renderTask = page.render({
-
-        canvasContext: context,
-
-        viewport: viewport,
-
-        transform: pixelRatio !== 1
-            ? [pixelRatio, 0, 0, pixelRatio, 0, 0]
-            : null
-
-    });
-
-    try {
-
-        await renderTask.promise;
-
-    } catch(e) {
-
-        if (e.name !== 'RenderingCancelledException') {
-            throw e;
-        }
-
-        return;
-
-    }
-
-    document.getElementById('pageInput').value = currentPage;
-
-    document.getElementById('pageInput').max =
-        currentPDF.numPages;
-
-    document.getElementById('totalPages').textContent =
-        currentPDF.numPages;
-
-    container.scrollTop = 0;
-
-    container.scrollLeft = 0;
-
-    saveReadingPosition();
-
-}
-
-
-// التنقل بين الصفحات
-
-function changePage(direction) {
-
-    if (!currentPDF) return;
-
-    const nextPage = currentPage + direction;
-
-    if (
-        nextPage < 1 ||
-        nextPage > currentPDF.numPages
-    ) return;
-
-    currentPage = nextPage;
-
-    fitMode = 'width';
-
-    renderPDFPage();
-
-}
-
-
-// الانتقال إلى رقم صفحة
-
-function goToPage() {
-
-    if (!currentPDF) return;
-
-    const input = document.getElementById('pageInput');
-
-    let page = parseInt(input.value);
-
-    if (isNaN(page)) page = 1;
-
-    page = Math.max(
-        1,
-        Math.min(page, currentPDF.numPages)
-    );
-
-    currentPage = page;
-
-    fitMode = 'width';
-
-    renderPDFPage();
-
-}
-
-
-// التكبير والتصغير اليدوي
-
-function changeZoom(value) {
-
-    if (!currentPDF) return;
-
-    fitMode = 'manual';
-
-    zoom = Math.max(
-        0.3,
-        Math.min(zoom + value, 4)
-    );
-
-    renderPDFPage();
-
-}
-
-
-// ملاءمة عرض الصفحة
-
-function fitWidth() {
-
-    if (!currentPDF) return;
-
-    fitMode = 'width';
-
-    renderPDFPage();
-
-}
-
-
-// ملاءمة الصفحة كاملة
-
-function fitPage() {
-
-    if (!currentPDF) return;
-
-    fitMode = 'page';
-
-    renderPDFPage();
-
-}
-
-
-// حفظ آخر صفحة تمت قراءتها
-
-function saveReadingPosition() {
-
-    if (!db || !currentBookId) return;
-
-    const tx = db.transaction('books', 'readwrite');
-
-    const store = tx.objectStore('books');
-
-    const request = store.get(currentBookId);
-
-    request.onsuccess = function() {
-
-        const book = request.result;
-
-        if (!book) return;
-
-        book.lastPage = currentPage;
-
-        store.put(book);
-
-    };
-
-}
-
-
-// إغلاق القارئ
-
-function closeReader() {
-
-    saveReadingPosition();
-
-    document.getElementById('reader').classList.remove('show');
-
-    currentPDF = null;
-
-    currentBookId = null;
-
-    renderTask = null;
-
-}
+<div class="reader-footer">
 
 <button onclick="changePage(-1)">السابق</button>
 
-<span id="pageNumber">1 / 1</span>
+<div class="page-counter">
+
+<input
+type="number"
+id="pageInput"
+min="1"
+value="1"
+onchange="goToPage()"
+>
+
+<span>/</span>
+
+<span id="readerTotalPages">1</span>
+
+</div>
 
 <button onclick="changePage(1)">التالي</button>
 
@@ -1370,7 +1064,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 
 let db;
 
-const request = indexedDB.open('AlMuallimAI',1);
+let books = [];
+
+const DB_NAME = 'AlMuallimAI';
+
+const request = indexedDB.open(DB_NAME,1);
 
 request.onupgradeneeded = function(e) {
 
@@ -1398,9 +1096,11 @@ showToast('تعذر فتح قاعدة البيانات المحلية');
 
 };
 
-let books = [];
+// تحميل الكتب
 
 function loadBooks() {
+
+if(!db) return;
 
 const tx = db.transaction('books','readonly');
 
@@ -1420,7 +1120,7 @@ updateStats();
 
 }
 
-// إضافة كتاب
+// اختيار ملف الكتاب
 
 document.getElementById('bookFile').addEventListener('change',function() {
 
@@ -1431,13 +1131,15 @@ file ? file.name : 'لم يتم اختيار ملف';
 
 });
 
+// إضافة كتاب
+
 document.getElementById('bookForm').addEventListener('submit',async function(e) {
 
 e.preventDefault();
 
 const file = document.getElementById('bookFile').files[0];
 
-if(!file || file.type !== 'application/pdf') {
+if(!file || (!file.type.includes('pdf') && !file.name.toLowerCase().endsWith('.pdf'))) {
 
 showToast('يرجى اختيار ملف PDF صحيح');
 
@@ -1484,6 +1186,8 @@ fileName:file.name,
 file:buffer,
 
 pages:pdf.numPages,
+
+lastPage:1,
 
 date:new Date().toISOString()
 
@@ -1536,7 +1240,8 @@ const grid = document.getElementById('bookGrid');
 
 const recent = document.getElementById('recentBooks');
 
-const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+const search =
+document.getElementById('searchInput')?.value.toLowerCase() || '';
 
 const filtered = books.filter(b=>
 
@@ -1628,6 +1333,8 @@ onclick="openBook(${b.id})">
 
 }
 
+// حماية النصوص
+
 function escapeHTML(value) {
 
 return String(value || '').replace(/[&<>"']/g,function(c){
@@ -1666,14 +1373,14 @@ showToast('تم حذف الكتاب');
 
 }
 
-// إحصائيات
+// الإحصائيات
 
 function updateStats() {
 
-document.getElementById('totalBooks').textContent = books.length;
+document.getElementById('totalBooks').textContent =
+books.length;
 
-document.getElementById('totalPages').textContent =
-
+document.getElementById('totalSavedPages').textContent =
 books.reduce((sum,b)=>sum+b.pages,0);
 
 }
@@ -1683,23 +1390,18 @@ books.reduce((sum,b)=>sum+b.pages,0);
 function showPage(id,btn) {
 
 document.querySelectorAll('.page-section').forEach(s=>
-
 s.classList.remove('active')
-
 );
 
 document.getElementById(id).classList.add('active');
 
 document.querySelectorAll('.nav-btn').forEach(b=>
-
 b.classList.remove('active')
-
 );
 
 if(btn) btn.classList.add('active');
 
 document.getElementById('pageTitle').textContent =
-
 id==='dashboard' ? 'لوحة التحكم' : 'مكتبتي التعليمية';
 
 document.getElementById('sidebar').classList.remove('open');
@@ -1726,15 +1428,25 @@ document.getElementById('addModal').classList.remove('show');
 
 }
 
-// PDF READER
+// ============================
+// عارض PDF المتطور
+// ============================
 
 let currentPDF = null;
 
 let currentPage = 1;
 
-let zoom = 1.2;
+let currentBookId = null;
+
+let zoom = 1;
 
 let renderTask = null;
+
+let fitMode = 'width';
+
+let renderSequence = 0;
+
+// فتح الكتاب
 
 async function openBook(id) {
 
@@ -1746,17 +1458,23 @@ try {
 
 document.getElementById('reader').classList.add('show');
 
-document.getElementById('readerTitle').textContent = book.name;
+document.getElementById('readerTitle').textContent =
+book.name;
 
-currentPage = 1;
+currentBookId = id;
 
-zoom = 1.2;
+currentPage = Math.max(1,book.lastPage || 1);
 
 currentPDF = await pdfjsLib.getDocument({
-
 data:book.file.slice(0)
-
 }).promise;
+
+currentPage = Math.min(currentPage,currentPDF.numPages);
+
+document.getElementById('readerTotalPages').textContent =
+currentPDF.numPages;
+
+fitMode = 'width';
 
 await renderPDFPage();
 
@@ -1772,33 +1490,80 @@ showToast('تعذر فتح الكتاب');
 
 }
 
+// رسم الصفحة
+
 async function renderPDFPage() {
 
 if(!currentPDF) return;
 
+const sequence = ++renderSequence;
+
 if(renderTask) {
 
-try { renderTask.cancel(); } catch(e) {}
+try {
+renderTask.cancel();
+} catch(e) {}
 
 }
 
 const page = await currentPDF.getPage(currentPage);
 
-const viewport = page.getViewport({scale:zoom});
+if(sequence !== renderSequence) return;
+
+const container = document.getElementById('readerContent');
+
+const baseViewport = page.getViewport({
+scale:1
+});
+
+const availableWidth = Math.max(100,container.clientWidth-25);
+
+const availableHeight = Math.max(100,container.clientHeight-25);
+
+if(fitMode === 'width') {
+
+zoom = availableWidth/baseViewport.width;
+
+}
+
+if(fitMode === 'page') {
+
+const widthScale = availableWidth/baseViewport.width;
+
+const heightScale = availableHeight/baseViewport.height;
+
+zoom = Math.min(widthScale,heightScale);
+
+}
+
+zoom = Math.max(0.2,Math.min(zoom,4));
+
+const viewport = page.getViewport({
+scale:zoom
+});
 
 const canvas = document.getElementById('pdfCanvas');
 
 const context = canvas.getContext('2d');
 
-canvas.width = viewport.width;
+const pixelRatio = Math.min(window.devicePixelRatio || 1,2);
 
-canvas.height = viewport.height;
+canvas.width = Math.floor(viewport.width*pixelRatio);
+
+canvas.height = Math.floor(viewport.height*pixelRatio);
+
+canvas.style.width = viewport.width+'px';
+
+canvas.style.height = viewport.height+'px';
 
 renderTask = page.render({
 
 canvasContext:context,
 
-viewport:viewport
+viewport:viewport,
+
+transform:pixelRatio !== 1 ?
+[pixelRatio,0,0,pixelRatio,0,0] : null
 
 });
 
@@ -1808,49 +1573,181 @@ await renderTask.promise;
 
 } catch(e) {
 
-if(e.name !== 'RenderingCancelledException') throw e;
+if(e.name === 'RenderingCancelledException') return;
+
+throw e;
 
 }
 
-document.getElementById('pageNumber').textContent =
+if(sequence !== renderSequence) return;
 
-currentPage+' / '+currentPDF.numPages;
+document.getElementById('pageInput').value = currentPage;
 
-document.querySelector('.reader-content').scrollTop = 0;
+document.getElementById('pageInput').max =
+currentPDF.numPages;
+
+document.getElementById('readerTotalPages').textContent =
+currentPDF.numPages;
+
+container.scrollTop = 0;
+
+container.scrollLeft = 0;
+
+saveReadingPosition();
 
 }
+
+// التنقل بين الصفحات
 
 function changePage(direction) {
 
 if(!currentPDF) return;
 
-const next = currentPage + direction;
+const nextPage = currentPage+direction;
 
-if(next < 1 || next > currentPDF.numPages) return;
+if(nextPage<1 || nextPage>currentPDF.numPages) return;
 
-currentPage = next;
+currentPage = nextPage;
+
+fitMode = 'width';
 
 renderPDFPage();
 
 }
+
+// الانتقال المباشر
+
+function goToPage() {
+
+if(!currentPDF) return;
+
+const input = document.getElementById('pageInput');
+
+let page = parseInt(input.value,10);
+
+if(isNaN(page)) page = 1;
+
+page = Math.max(1,Math.min(page,currentPDF.numPages));
+
+currentPage = page;
+
+fitMode = 'width';
+
+renderPDFPage();
+
+}
+
+// التكبير والتصغير
 
 function changeZoom(value) {
 
-zoom = Math.min(2.5,Math.max(0.5,zoom+value));
+if(!currentPDF) return;
+
+fitMode = 'manual';
+
+zoom = Math.max(0.3,Math.min(zoom+value,4));
 
 renderPDFPage();
 
 }
 
+// ملاءمة العرض
+
+function fitWidth() {
+
+if(!currentPDF) return;
+
+fitMode = 'width';
+
+renderPDFPage();
+
+}
+
+// ملاءمة الصفحة كاملة
+
+function fitPage() {
+
+if(!currentPDF) return;
+
+fitMode = 'page';
+
+renderPDFPage();
+
+}
+
+// حفظ آخر صفحة
+
+function saveReadingPosition() {
+
+if(!db || !currentBookId) return;
+
+try {
+
+const tx = db.transaction('books','readwrite');
+
+const store = tx.objectStore('books');
+
+const req = store.get(currentBookId);
+
+req.onsuccess = function() {
+
+const book = req.result;
+
+if(!book) return;
+
+book.lastPage = currentPage;
+
+store.put(book);
+
+};
+
+} catch(e) {
+
+console.error('Save position error:',e);
+
+}
+
+}
+
+// إغلاق الكتاب
+
 function closeReader() {
+
+if(currentBookId) saveReadingPosition();
+
+renderSequence++;
+
+if(renderTask) {
+
+try {
+renderTask.cancel();
+} catch(e) {}
+
+}
 
 document.getElementById('reader').classList.remove('show');
 
 currentPDF = null;
 
+currentBookId = null;
+
 renderTask = null;
 
 }
+
+// إعادة ضبط الحجم عند تغيير اتجاه الشاشة
+
+window.addEventListener('resize',function() {
+
+if(currentPDF && fitMode !== 'manual') {
+
+renderPDFPage();
+
+}
+
+});
+
+// الخصائص القادمة
 
 function showComingSoon() {
 
