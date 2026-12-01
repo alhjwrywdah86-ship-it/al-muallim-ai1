@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17264f">
+<title>المدرس الذكي | AL-MUALLIM AI</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Aref+Ruqaa:wght@400;700&display=swap');
+
+:root {
+--bg:#f4f6fb;
+--white:#fff;
+--primary:#263c80;
+--secondary:#4058b5;
+--gold:#e6ad35;
+--text:#202b45;
+--muted:#8791a8;
+--border:#e8ebf3;
+--green:#16a779;
+--red:#e74c3c;
+}
+
+* {
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body {
+font-family:'Cairo',sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+
+button,input,select {
+font-family:inherit;
+}
+
+button {
+cursor:pointer;
+}
+
+.app {
+display:flex;
+min-height:100vh;
+}
+
+/* القائمة الجانبية */
+
+.sidebar {
+width:250px;
+background:#17264f;
+color:white;
+padding:22px 15px;
+position:fixed;
+right:0;
+top:0;
+bottom:0;
+z-index:20;
+overflow-y:auto;
+transition:.3s;
+}
+
+.logo {
+text-align:center;
+padding:15px 5px 30px;
+border-bottom:1px solid #ffffff20;
+}
+
+.logo-icon {
+width:65px;
+height:65px;
+background:linear-gradient(135deg,#e9b94d,#d58b17);
+border-radius:18px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:34px;
+margin:auto auto 12px;
+}
+
+.logo h2 {
+font-family:'Aref Ruqaa',serif;
+font-size:29px;
+color:#f4c65d;
+}
+
+.logo p {
+font-size:11px;
+color:#bdc9e7;
+direction:ltr;
+letter-spacing:2px;
+}
+
+.menu-title {
+color:#8799c3;
+font-size:12px;
+padding:25px 12px 10px;
+}
+
+.nav-btn {
+width:100%;
+padding:13px;
+border:0;
+background:transparent;
+color:#d4dcef;
+text-align:right;
+border-radius:10px;
+margin-bottom:5px;
+font-size:14px;
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+background:#ffffff18;
+color:#f3c75e;
+}
+
+.nav-btn span {
+font-size:20px;
+}
+
+.sidebar-footer {
+margin-top:40px;
+padding:15px;
+border-top:1px solid #ffffff20;
+font-size:12px;
+color:#aab9db;
+text-align:center;
+}
+
+/* المحتوى الرئيسي */
+
+.main {
+width:calc(100% - 250px);
+margin-right:250px;
+padding:25px;
+}
+
+.topbar {
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+margin-bottom:30px;
+}
+
+.topbar h2 {
+font-size:22px;
+font-weight:800;
+}
+
+.topbar p {
+font-size:12px;
+color:var(--muted);
+}
+
+.profile {
+background:white;
+padding:9px 15px;
+border-radius:12px;
+display:flex;
+align-items:center;
+gap:10px;
+font-size:13px;
+}
+
+.profile-icon {
+width:35px;
+height:35px;
+border-radius:50%;
+background:#e9efff;
+display:grid;
+place-items:center;
+font-size:20px;
+}
+
+/* الترحيب */
+
+.welcome {
+background:linear-gradient(120deg,#263c80,#526ac0);
+padding:35px;
+border-radius:22px;
+color:white;
+margin-bottom:25px;
+}
+
+.welcome h1 {
+font-family:'Aref Ruqaa',serif;
+font-size:35px;
+margin-bottom:10px;
+}
+
+.welcome p {
+font-size:15px;
+line-height:2;
+color:#e0e7ff;
+}
+
+.welcome-badge {
+display:inline-block;
+margin-top:20px;
+padding:12px 20px;
+border:0;
+border-radius:10px;
+background:#e8b744;
+color:#17264f;
+font-weight:800;
+font-size:14px;
+}
+
+.section-title {
+font-size:21px;
+font-weight:800;
+margin:28px 0 17px;
+}
+
+/* الإحصائيات */
+
+.stats {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+.stat {
+background:white;
+padding:23px;
+border-radius:17px;
+border:1px solid var(--border);
+}
+
+.stat-icon {
+font-size:30px;
+margin-bottom:10px;
+}
+
+.stat strong {
+font-size:28px;
+display:block;
+color:var(--primary);
+}
+
+.stat small {
+color:var(--muted);
+font-size:13px;
+}
+
+/* الأزرار */
+
+.primary-btn {
+border:0;
+background:var(--primary);
+color:white;
+padding:12px 20px;
+border-radius:10px;
+font-weight:700;
+font-size:13px;
+}
+
+.primary-btn:hover {
+background:var(--secondary);
+}
+
+.gold-btn {
+background:var(--gold);
+color:#17264f;
+}
+
+.danger-btn {
+background:#fff0ef;
+color:var(--red);
+border:0;
+padding:9px 13px;
+border-radius:8px;
+}
+
+/* المكتبة */
+
+.toolbar {
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+.search {
+padding:13px 15px;
+border:1px solid var(--border);
+border-radius:10px;
+background:white;
+min-width:200px;
+outline:none;
+}
+
+.book-grid {
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:17px;
+}
+
+.book-card {
+background:white;
+border:1px solid var(--border);
+border-radius:16px;
+padding:18px;
+transition:.2s;
+}
+
+.book-card:hover {
+transform:translateY(-3px);
+box-shadow:0 8px 25px #263c8010;
+}
+
+.book-cover {
+height:130px;
+border-radius:12px;
+background:linear-gradient(135deg,#263c80,#526ac0);
+display:grid;
+place-items:center;
+font-size:55px;
+color:white;
+margin-bottom:15px;
+}
+
+.book-card h3 {
+font-size:15px;
+margin-bottom:9px;
+}
+
+.book-card p {
+font-size:12px;
+color:var(--muted);
+margin-bottom:6px;
+}
+
+.book-actions {
+display:flex;
+gap:8px;
+margin-top:15px;
+}
+
+.book-actions button {
+flex:1;
+font-size:11px;
+padding:10px 5px;
+}
+
+/* لا توجد كتب */
+
+.empty {
+background:white;
+border:2px dashed #dce2f0;
+border-radius:16px;
+padding:45px 15px;
+text-align:center;
+grid-column:1/-1;
+}
+
+.empty-icon {
+font-size:45px;
+margin-bottom:12px;
+}
+
+.empty h3 {
+font-size:17px;
+margin-bottom:8px;
+}
+
+.empty p {
+font-size:12px;
+color:var(--muted);
+}
+
+/* الأقسام */
+
+.page-section {
+display:none;
+}
+
+.page-section.active {
+display:block;
+}
+
+/* نافذة إضافة الكتاب */
+
+.modal {
+display:none;
+position:fixed;
+inset:0;
+background:#101a35b8;
+z-index:100;
+align-items:center;
+justify-content:center;
+padding:15px;
+}
+
+.modal.show {
+display:flex;
+}
+
+.modal-box {
+background:white;
+width:100%;
+max-width:480px;
+border-radius:18px;
+padding:25px;
+max-height:90vh;
+overflow-y:auto;
+}
+
+.modal-header {
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.close-btn {
+border:0;
+background:#f1f3f8;
+width:35px;
+height:35px;
+border-radius:9px;
+font-size:20px;
+}
+
+.form-group {
+margin-bottom:16px;
+}
+
+.form-group label {
+display:block;
+font-size:13px;
+font-weight:700;
+margin-bottom:7px;
+}
+
+.form-group input,
+.form-group select {
+width:100%;
+padding:13px;
+border:1px solid var(--border);
+border-radius:9px;
+outline:none;
+background:white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+border-color:var(--secondary);
+}
+
+.file-box {
+border:2px dashed #bbc8e7;
+padding:20px;
+border-radius:12px;
+text-align:center;
+background:#f7f9ff;
+}
+
+.file-box input {
+margin-top:12px;
+max-width:100%;
+}
+
+/* عارض PDF */
+
+.reader {
+position:fixed;
+inset:0;
+background:#e9edf5;
+z-index:200;
+display:none;
+flex-direction:column;
+}
+
+.reader.show {
+display:flex;
+}
+
+.reader-header {
+background:#17264f;
+color:white;
+padding:12px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:8px;
+flex-wrap:wrap;
+}
+
+.reader-header button {
+padding:9px 12px;
+border:0;
+border-radius:8px;
+background:#ffffff20;
+color:white;
+font-size:13px;
+}
+
+.reader-info {
+font-size:13px;
+font-weight:700;
+flex:1;
+text-align:center;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+}
+
+.reader-tools {
+display:flex;
+align-items:center;
+gap:6px;
+flex-wrap:wrap;
+}
+
+.reader-tools button {
+background:#ffffff20;
+color:white;
+border:0;
+border-radius:8px;
+padding:9px 12px;
+}
+
+.reader-content {
+flex:1;
+overflow:auto;
+padding:15px 8px;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+}
+
+#pdfCanvas {
+background:white;
+max-width:none;
+height:auto;
+box-shadow:0 3px 18px #0002;
+}
+
+.reader-footer {
+background:white;
+padding:12px;
+display:flex;
+justify-content:center;
+align-items:center;
+gap:15px;
+direction:ltr;
+}
+
+.reader-footer button {
+background:var(--primary);
+color:white;
+border:0;
+padding:11px 17px;
+border-radius:9px;
+font-size:13px;
+}
+
+.page-counter {
+display:flex;
+align-items:center;
+gap:8px;
+direction:ltr;
+font-size:17px;
+font-weight:800;
+}
+
+#pageInput {
+width:65px;
+padding:9px 5px;
+text-align:center;
+border:1px solid #dce2f0;
+border-radius:8px;
+font-size:16px;
+direction:ltr;
+}
+
+/* الإشعارات */
+
+.toast {
+position:fixed;
+bottom:25px;
+left:50%;
+transform:translateX(-50%) translateY(100px);
+background:#17264f;
+color:white;
+padding:13px 22px;
+border-radius:10px;
+z-index:500;
+font-size:13px;
+transition:.3s;
+max-width:90%;
+text-align:center;
+}
+
+.toast.show {
+transform:translateX(-50%) translateY(0);
+}
+
+/* قائمة الهاتف */
+
+.mobile-menu {
+display:none;
+background:var(--primary);
+color:white;
+border:0;
+padding:9px 13px;
+border-radius:8px;
+font-size:20px;
+}
+
+/* الهاتف */
+
+@media(max-width:800px) {
+
+.sidebar {
+transform:translateX(100%);
+transition:.3s;
+}
+
+.sidebar.open {
+transform:translateX(0);
+}
+
+.main {
+width:100%;
+margin:0;
+padding:15px;
+}
+
+.mobile-menu {
+display:block;
+}
+
+.topbar h2 {
+font-size:17px;
+}
+
+.welcome {
+padding:23px;
+}
+
+.welcome h1 {
+font-size:27px;
+}
+
+.stats {
+grid-template-columns:repeat(2,1fr);
+}
+
+.stat:last-child {
+grid-column:1/-1;
+}
+
+.book-grid {
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+
+.book-card {
+padding:12px;
+}
+
+.book-cover {
+height:100px;
+font-size:40px;
+}
+
+.book-card h3 {
+font-size:13px;
+}
+
+.toolbar {
+align-items:stretch;
+}
+
+.search {
+width:100%;
+}
+
+.reader-header {
+justify-content:center;
+}
+
+.reader-info {
+order:1;
+flex-basis:100%;
+}
+
+.reader-tools {
+justify-content:center;
+}
+
+}
+
+@media(max-width:500px) {
+
+.reader-header {
+padding:9px 5px;
+gap:7px;
+}
+
+.reader-header button {
+padding:8px;
+font-size:11px;
+}
+
+.reader-tools button {
+padding:8px;
+font-size:11px;
+}
+
+.reader-footer {
+gap:8px;
+padding:10px 5px;
+}
+
+.reader-footer button {
+padding:10px;
+font-size:11px;
+}
+
+#pageInput {
+width:52px;
+}
+
+}
+
+@media(max-width:380px) {
+
+.book-grid {
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- القائمة الجانبية -->
+
+<aside class="sidebar" id="sidebar">
+
+<div class="logo">
+<div class="logo-icon">📚</div>
+<h2>المدرس الذكي</h2>
+<p>AL-MUALLIM AI</p>
+</div>
+
+<div class="menu-title">القائمة الرئيسية</div>
+
+<button class="nav-btn active" onclick="showPage('dashboard',this)">
+<span>🏠</span> لوحة التحكم
+</button>
+
+<button class="nav-btn" onclick="showPage('library',this)">
+<span>📚</span> مكتبتي التعليمية
+</button>
+
+<button class="nav-btn" onclick="openAddModal()">
+<span>➕</span> إضافة كتاب
+</button>
+
+<div class="menu-title">التعليم الذكي</div>
+
+<button class="nav-btn" onclick="showComingSoon()">
+<span>🤖</span> التحليل الذكي
+</button>
+
+<button class="nav-btn" onclick="showComingSoon()">
+<span>🎮</span> الألعاب التعليمية
+</button>
+
+<button class="nav-btn" onclick="showComingSoon()">
+<span>🏆</span> التحديات والمسابقات
+</button>
+
+<div class="menu-title">الإعدادات</div>
+
+<button class="nav-btn" onclick="showComingSoon()">
+<span>⚙️</span> الإعدادات
+</button>
+
+<div class="sidebar-footer">
+AL-MUALLIM AI<br>
+من كتابك إلى تجربة تعليمية ذكية
+</div>
+
+</aside>
+
+<!-- المحتوى -->
+
+<main class="main">
+
+<header class="topbar">
+
+<div style="display:flex;align-items:center;gap:12px">
+
+<button class="mobile-menu" onclick="toggleMenu()">☰</button>
+
+<div>
+<h2 id="pageTitle">لوحة التحكم</h2>
+<p>مرحباً بك في بيئتك التعليمية الذكية</p>
+</div>
+
+</div>
+
+<div class="profile">
+<div class="profile-icon">👨‍🏫</div>
+<span>المعلم</span>
+</div>
+
+</header>
+
+<!-- لوحة التحكم -->
+
+<section class="page-section active" id="dashboard">
+
+<div class="welcome">
+
+<h1>أهلاً بك في المدرس الذكي</h1>
+
+<p>
+حوّل كتبك المدرسية إلى تجارب تعليمية تفاعلية
+باستخدام الذكاء الاصطناعي.
+</p>
+
+<button class="welcome-badge" onclick="openAddModal()">
++ أضف كتابك الأول
+</button>
+
+</div>
+
+<div class="section-title">ملخص مكتبتك التعليمية</div>
+
+<div class="stats">
+
+<div class="stat">
+<div class="stat-icon">📚</div>
+<strong id="totalBooks">0</strong>
+<small>إجمالي الكتب</small>
+</div>
+
+<div class="stat">
+<div class="stat-icon">📄</div>
+<strong id="totalSavedPages">0</strong>
+<small>الصفحات المحفوظة</small>
+</div>
+
+<div class="stat">
+<div class="stat-icon">🤖</div>
+<strong>قريباً</strong>
+<small>التحليل الذكي</small>
+</div>
+
+</div>
+
+<div class="section-title">آخر الكتب المضافة</div>
+
+<div class="book-grid" id="recentBooks"></div>
+
+</section>
+
+<!-- المكتبة -->
+
+<section class="page-section" id="library">
+
+<div class="toolbar">
+
+<div>
+<h2>📚 مكتبتي التعليمية</h2>
+<p style="font-size:12px;color:#8791a8">
+إدارة الكتب والمقررات التعليمية
+</p>
+</div>
+
+<button class="primary-btn gold-btn" onclick="openAddModal()">
++ إضافة كتاب جديد
+</button>
+
+</div>
+
+<input
+class="search"
+id="searchInput"
+placeholder="🔍 ابحث عن كتاب..."
+oninput="renderBooks()"
+>
+
+<div class="book-grid" id="bookGrid" style="margin-top:20px"></div>
+
+</section>
+
+</main>
+</div>
+
+<!-- نافذة إضافة كتاب -->
+
+<div class="modal" id="addModal">
+
+<div class="modal-box">
+
+<div class="modal-header">
+
+<h3>📚 إضافة كتاب جديد</h3>
+
+<button class="close-btn" onclick="closeAddModal()">×</button>
+
+</div>
+
+<form id="bookForm">
+
+<div class="form-group">
+<label>اسم الكتاب</label>
+<input id="bookName" required placeholder="مثال: كتاب النحو">
+</div>
+
+<div class="form-group">
+<label>المادة الدراسية</label>
+
+<select id="bookSubject" required>
+
+<option value="">اختر المادة</option>
+<option>اللغة العربية</option>
+<option>الرياضيات</option>
+<option>العلوم</option>
+<option>الفيزياء</option>
+<option>الكيمياء</option>
+<option>الأحياء</option>
+<option>اللغة الإنجليزية</option>
+<option>التاريخ</option>
+<option>الجغرافيا</option>
+<option>التربية الإسلامية</option>
+<option>مواد أخرى</option>
+
+</select>
+</div>
+
+<div class="form-group">
+<label>التخصص أو الفرع</label>
+<input id="bookSpecialty" placeholder="مثال: النحو والصرف">
+</div>
+
+<div class="form-group">
+<label>الصف أو المستوى الدراسي</label>
+<input id="bookGrade" placeholder="مثال: الصف العاشر">
+</div>
+
+<div class="form-group">
+
+<label>ملف الكتاب PDF</label>
+
+<div class="file-box">
+
+📄 اختر ملف الكتاب
+
+<input
+type="file"
+id="bookFile"
+accept="application/pdf,.pdf"
+required
+>
+
+<p id="fileName" style="font-size:11px;color:#8791a8;margin-top:10px">
+لم يتم اختيار ملف
+</p>
+
+</div>
+
+</div>
+
+<button class="primary-btn" type="submit" style="width:100%">
+حفظ الكتاب في مكتبتي
+</button>
+
+</form>
+</div>
+</div>
+
+<!-- عارض PDF -->
+
+<div class="reader" id="reader">
+
+<div class="reader-header">
+
+<button onclick="closeReader()">✕ إغلاق</button>
+
+<div class="reader-info" id="readerTitle">
+الكتاب
+</div>
+
+<div class="reader-tools">
+
+<button onclick="fitWidth()">↔ عرض</button>
+
+<button onclick="fitPage()">▣ ملاءمة</button>
+
+<button onclick="changeZoom(-0.2)">−</button>
+
+<button onclick="changeZoom(0.2)">+</button>
+
+</div>
+
+</div>
+
+<div class="reader-content" id="readerContent">
+
+<canvas id="pdfCanvas"></canvas>
+
+</div>
+
+<div class="reader-footer">
+
+<button onclick="changePage(-1)">السابق</button>
+
+<div class="page-counter">
+
+<input
+type="number"
+id="pageInput"
+min="1"
+value="1"
+onchange="goToPage()"
+>
+
+<span>/</span>
+
+<span id="readerTotalPages">1</span>
+
+</div>
+
+<button onclick="changePage(1)">التالي</button>
+
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// إعداد PDF.js
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// قاعدة البيانات المحلية
+
+let db;
+
+let books = [];
+
+const DB_NAME = 'AlMuallimAI';
+
+const request = indexedDB.open(DB_NAME,1);
+
+request.onupgradeneeded = function(e) {
+
+db = e.target.result;
+
+if(!db.objectStoreNames.contains('books')) {
+
+db.createObjectStore('books',{keyPath:'id'});
+
+}
+
+};
+
+request.onsuccess = function(e) {
+
+db = e.target.result;
+
+loadBooks();
+
+};
+
+request.onerror = function() {
+
+showToast('تعذر فتح قاعدة البيانات المحلية');
+
+};
+
+// تحميل الكتب
+
+function loadBooks() {
+
+if(!db) return;
+
+const tx = db.transaction('books','readonly');
+
+const store = tx.objectStore('books');
+
+const req = store.getAll();
+
+req.onsuccess = function() {
+
+books = req.result || [];
+
+renderBooks();
+
+updateStats();
+
+};
+
+}
+
+// اختيار ملف الكتاب
+
+document.getElementById('bookFile').addEventListener('change',function() {
+
+const file = this.files[0];
+
+document.getElementById('fileName').textContent =
+file ? file.name : 'لم يتم اختيار ملف';
+
+});
+
+// إضافة كتاب
+
+document.getElementById('bookForm').addEventListener('submit',async function(e) {
+
+e.preventDefault();
+
+const file = document.getElementById('bookFile').files[0];
+
+if(!file || (!file.type.includes('pdf') && !file.name.toLowerCase().endsWith('.pdf'))) {
+
+showToast('يرجى اختيار ملف PDF صحيح');
+
+return;
+
+}
+
+if(file.size > 100*1024*1024) {
+
+showToast('حجم الملف أكبر من الحد التجريبي 100 ميجابايت');
+
+return;
+
+}
+
+const button = this.querySelector('button[type="submit"]');
+
+button.disabled = true;
+
+button.textContent = 'جارٍ قراءة الكتاب...';
+
+try {
+
+const buffer = await file.arrayBuffer();
+
+const pdf = await pdfjsLib.getDocument({
+data:buffer.slice(0)
+}).promise;
+
+const book = {
+
+id:Date.now(),
+
+name:document.getElementById('bookName').value.trim(),
+
+subject:document.getElementById('bookSubject').value,
+
+specialty:document.getElementById('bookSpecialty').value.trim(),
+
+grade:document.getElementById('bookGrade').value.trim(),
+
+fileName:file.name,
+
+file:buffer,
+
+pages:pdf.numPages,
+
+lastPage:1,
+
+date:new Date().toISOString()
+
+};
+
+const tx = db.transaction('books','readwrite');
+
+tx.objectStore('books').add(book);
+
+tx.oncomplete = function() {
+
+closeAddModal();
+
+document.getElementById('bookForm').reset();
+
+document.getElementById('fileName').textContent =
+'لم يتم اختيار ملف';
+
+loadBooks();
+
+showToast('تمت إضافة الكتاب بنجاح ✓');
+
+};
+
+tx.onerror = function() {
+
+showToast('تعذر حفظ الكتاب. تحقق من مساحة التخزين');
+
+};
+
+} catch(err) {
+
+console.error(err);
+
+showToast('تعذر قراءة ملف PDF');
+
+}
+
+button.disabled = false;
+
+button.textContent = 'حفظ الكتاب في مكتبتي';
+
+});
+
+// عرض الكتب
+
+function renderBooks() {
+
+const grid = document.getElementById('bookGrid');
+
+const recent = document.getElementById('recentBooks');
+
+const search =
+document.getElementById('searchInput')?.value.toLowerCase() || '';
+
+const filtered = books.filter(b=>
+
+(b.name+' '+b.subject+' '+b.grade+' '+b.specialty)
+.toLowerCase().includes(search)
+
+);
+
+const html = filtered.length ? filtered.map(b=>`
+
+<div class="book-card">
+
+<div class="book-cover">📖</div>
+
+<h3>${escapeHTML(b.name)}</h3>
+
+<p>📚 المادة: ${escapeHTML(b.subject)}</p>
+
+<p>🎓 الصف: ${escapeHTML(b.grade || 'غير محدد')}</p>
+
+<p>📄 عدد الصفحات: ${b.pages}</p>
+
+<div class="book-actions">
+
+<button class="primary-btn" onclick="openBook(${b.id})">
+فتح الكتاب
+</button>
+
+<button class="danger-btn" onclick="deleteBook(${b.id})">
+حذف
+</button>
+
+</div>
+
+</div>
+
+`).join('') :
+
+`<div class="empty">
+
+<div class="empty-icon">📚</div>
+
+<h3>مكتبتك التعليمية فارغة</h3>
+
+<p>أضف كتابك الأول لتبدأ بناء بيئتك التعليمية.</p>
+
+<br>
+
+<button class="primary-btn" onclick="openAddModal()">
+إضافة كتاب
+</button>
+
+</div>`;
+
+grid.innerHTML = html;
+
+recent.innerHTML = books.length ?
+
+books.slice(-3).reverse().map(b=>`
+
+<div class="book-card">
+
+<div class="book-cover">📘</div>
+
+<h3>${escapeHTML(b.name)}</h3>
+
+<p>${escapeHTML(b.subject)}</p>
+
+<p>📄 ${b.pages} صفحة</p>
+
+<button class="primary-btn" style="width:100%;margin-top:12px"
+onclick="openBook(${b.id})">
+فتح الكتاب
+</button>
+
+</div>
+
+`).join('') :
+
+`<div class="empty">
+
+<div class="empty-icon">📚</div>
+
+<h3>لا توجد كتب حتى الآن</h3>
+
+<p>ابدأ بإضافة كتابك الأول.</p>
+
+</div>`;
+
+}
+
+// حماية النصوص
+
+function escapeHTML(value) {
+
+return String(value || '').replace(/[&<>"']/g,function(c){
+
+return {
+
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+
+}[c];
+
+});
+
+}
+
+// حذف كتاب
+
+function deleteBook(id) {
+
+if(!confirm('هل أنت متأكد من حذف هذا الكتاب؟')) return;
+
+const tx = db.transaction('books','readwrite');
+
+tx.objectStore('books').delete(id);
+
+tx.oncomplete = function() {
+
+loadBooks();
+
+showToast('تم حذف الكتاب');
+
+};
+
+}
+
+// الإحصائيات
+
+function updateStats() {
+
+document.getElementById('totalBooks').textContent =
+books.length;
+
+document.getElementById('totalSavedPages').textContent =
+books.reduce((sum,b)=>sum+b.pages,0);
+
+}
+
+// التنقل
+
+function showPage(id,btn) {
+
+document.querySelectorAll('.page-section').forEach(s=>
+s.classList.remove('active')
+);
+
+document.getElementById(id).classList.add('active');
+
+document.querySelectorAll('.nav-btn').forEach(b=>
+b.classList.remove('active')
+);
+
+if(btn) btn.classList.add('active');
+
+document.getElementById('pageTitle').textContent =
+id==='dashboard' ? 'لوحة التحكم' : 'مكتبتي التعليمية';
+
+document.getElementById('sidebar').classList.remove('open');
+
+}
+
+function toggleMenu() {
+
+document.getElementById('sidebar').classList.toggle('open');
+
+}
+
+// نافذة الإضافة
+
+function openAddModal() {
+
+document.getElementById('addModal').classList.add('show');
+
+}
+
+function closeAddModal() {
+
+document.getElementById('addModal').classList.remove('show');
+
+}
+
+// ============================
+// عارض PDF المتطور
+// ============================
+
+let currentPDF = null;
+
+let currentPage = 1;
+
+let currentBookId = null;
+
+let zoom = 1;
+
+let renderTask = null;
+
+let fitMode = 'width';
+
+let renderSequence = 0;
+
+// فتح الكتاب
+
+async function openBook(id) {
+
+const book = books.find(b=>b.id===id);
+
+if(!book) return;
+
+try {
+
+document.getElementById('reader').classList.add('show');
+
+document.getElementById('readerTitle').textContent =
+book.name;
+
+currentBookId = id;
+
+currentPage = Math.max(1,book.lastPage || 1);
+
+currentPDF = await pdfjsLib.getDocument({
+data:book.file.slice(0),
+disableFontFace:true,
+useSystemFonts:false,
+cMapUrl:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+cMapPacked:true,
+standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
+}).promise;
+
+currentPage = Math.min(currentPage,currentPDF.numPages);
+
+document.getElementById('readerTotalPages').textContent =
+currentPDF.numPages;
+
+fitMode = 'width';
+
+await renderPDFPage();
+
+} catch(e) {
+
+console.error(e);
+
+closeReader();
+
+showToast('تعذر فتح الكتاب');
+
+}
+
+}
+
+// رسم الصفحة
+
+async function renderPDFPage() {
+
+if(!currentPDF) return;
+
+const sequence = ++renderSequence;
+
+if(renderTask) {
+
+try {
+renderTask.cancel();
+} catch(e) {}
+
+}
+
+const page = await currentPDF.getPage(currentPage);
+
+if(sequence !== renderSequence) return;
+
+const container = document.getElementById('readerContent');
+
+const baseViewport = page.getViewport({
+scale:1
+});
+
+const availableWidth = Math.max(100,container.clientWidth-25);
+
+const availableHeight = Math.max(100,container.clientHeight-25);
+
+if(fitMode === 'width') {
+
+zoom = availableWidth/baseViewport.width;
+
+}
+
+if(fitMode === 'page') {
+
+const widthScale = availableWidth/baseViewport.width;
+
+const heightScale = availableHeight/baseViewport.height;
+
+zoom = Math.min(widthScale,heightScale);
+
+}
+
+zoom = Math.max(0.2,Math.min(zoom,4));
+
+const viewport = page.getViewport({
+scale:zoom
+});
+
+const canvas = document.getElementById('pdfCanvas');
+
+const context = canvas.getContext('2d');
+
+let pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1,2),3);
+
+const maxPixels = 16000000;
+
+while(pixelRatio > 1 &&
+viewport.width*pixelRatio*viewport.height*pixelRatio > maxPixels) {
+
+pixelRatio -= 0.25;
+
+}
+
+canvas.width = Math.floor(viewport.width*pixelRatio);
+
+canvas.height = Math.floor(viewport.height*pixelRatio);
+
+canvas.style.width = viewport.width+'px';
+
+canvas.style.height = viewport.height+'px';
+
+renderTask = page.render({
+
+canvasContext:context,
+
+viewport:viewport,
+
+transform:pixelRatio !== 1 ?
+[pixelRatio,0,0,pixelRatio,0,0] : null
+
+});
+
+try {
+
+await renderTask.promise;
+
+} catch(e) {
+
+if(e.name === 'RenderingCancelledException') return;
+
+throw e;
+
+}
+
+if(sequence !== renderSequence) return;
+
+document.getElementById('pageInput').value = currentPage;
+
+document.getElementById('pageInput').max =
+currentPDF.numPages;
+
+document.getElementById('readerTotalPages').textContent =
+currentPDF.numPages;
+
+container.scrollTop = 0;
+
+container.scrollLeft = 0;
+
+saveReadingPosition();
+
+}
+
+// التنقل بين الصفحات
+
+function changePage(direction) {
+
+if(!currentPDF) return;
+
+const nextPage = currentPage+direction;
+
+if(nextPage<1 || nextPage>currentPDF.numPages) return;
+
+currentPage = nextPage;
+
+fitMode = 'width';
+
+renderPDFPage();
+
+}
+
+// الانتقال المباشر
+
+function goToPage() {
+
+if(!currentPDF) return;
+
+const input = document.getElementById('pageInput');
+
+let page = parseInt(input.value,10);
+
+if(isNaN(page)) page = 1;
+
+page = Math.max(1,Math.min(page,currentPDF.numPages));
+
+currentPage = page;
+
+fitMode = 'width';
+
+renderPDFPage();
+
+}
+
+// التكبير والتصغير
+
+function changeZoom(value) {
+
+if(!currentPDF) return;
+
+fitMode = 'manual';
+
+zoom = Math.max(0.3,Math.min(zoom+value,4));
+
+renderPDFPage();
+
+}
+
+// ملاءمة العرض
+
+function fitWidth() {
+
+if(!currentPDF) return;
+
+fitMode = 'width';
+
+renderPDFPage();
+
+}
+
+// ملاءمة الصفحة كاملة
+
+function fitPage() {
+
+if(!currentPDF) return;
+
+fitMode = 'page';
+
+renderPDFPage();
+
+}
+
+// حفظ آخر صفحة
+
+function saveReadingPosition() {
+
+if(!db || !currentBookId) return;
+
+try {
+
+const tx = db.transaction('books','readwrite');
+
+const store = tx.objectStore('books');
+
+const req = store.get(currentBookId);
+
+req.onsuccess = function() {
+
+const book = req.result;
+
+if(!book) return;
+
+book.lastPage = currentPage;
+
+store.put(book);
+
+};
+
+} catch(e) {
+
+console.error('Save position error:',e);
+
+}
+
+}
+
+// إغلاق الكتاب
+
+function closeReader() {
+
+if(currentBookId) saveReadingPosition();
+
+renderSequence++;
+
+if(renderTask) {
+
+try {
+renderTask.cancel();
+} catch(e) {}
+
+}
+
+document.getElementById('reader').classList.remove('show');
+
+currentPDF = null;
+
+currentBookId = null;
+
+renderTask = null;
+
+}
+
+// إعادة ضبط الحجم عند تغيير اتجاه الشاشة
+
+window.addEventListener('resize',function() {
+
+if(currentPDF && fitMode !== 'manual') {
+
+renderPDFPage();
+
+}
+
+});
+
+// الخصائص القادمة
+
+function showComingSoon() {
+
+showToast('هذه الخاصية ستضاف في المراحل القادمة');
+
+}
+
+// الإشعارات
+
+let toastTimer;
+
+function showToast(message) {
+
+const toast = document.getElementById('toast');
+
+toast.textContent = message;
+
+toast.classList.add('show');
+
+clearTimeout(toastTimer);
+
+toastTimer = setTimeout(()=>{
+
+toast.classList.remove('show');
+
+},2800);
+
+}
+
+</script>
+
+</body>
+</html>
