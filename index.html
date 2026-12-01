@@ -530,6 +530,22 @@ padding:13px;
 }
 }
 
+
+/* شجرة الدروس والتدريبات */
+.tree-unit{border:1px solid var(--border);border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+.tree-unit>summary{padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;background:#f4f6fb}
+.tree-unit>summary small{color:var(--muted);font-weight:400;margin-inline-start:6px}
+.tree-lesson{margin:8px 10px;border-inline-start:3px solid #7c9cff;padding:4px 10px}
+.tree-lesson>summary{cursor:pointer;font-size:13px;font-weight:600;line-height:1.9}
+.tree-lesson>summary small{color:var(--muted);font-weight:400}
+.q-item{padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px;line-height:1.9}
+.q-item:last-child{border-bottom:none}
+.q-num{display:inline-block;min-width:26px;text-align:center;background:#eef2ff;color:#3b4fb8;border-radius:8px;font-weight:700;margin-inline-end:6px}
+.q-chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;background:#e9f7ef;color:#1d7a46;margin-inline-end:4px}
+.q-subs{margin:4px 0 0;padding-inline-start:18px;color:#555;font-size:12px}
+.q-actions{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.q-actions button{font-size:11px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer}
+
 /* الأقسام */
 
 .page-section {
@@ -2019,6 +2035,14 @@ book.analysis?'إعادة تحليل الكتاب':'ابدأ قراءة وتحل
 
 document.getElementById('analysisModal').classList.add('show');
 
+if(book.analysis){
+
+document.getElementById('analysisStats').style.display='none';
+
+renderAnalysisResults(book.analysis);
+
+}
+
 }
 
 function closeAnalysis(){
@@ -2035,6 +2059,8 @@ document.getElementById('analysisStatus').textContent=message;
 
 document.getElementById('analysisProgress').style.width=
 Math.max(0,Math.min(100,percent))+'%';
+
+}
 
 function looksLikeQuestion(text){
 
@@ -2058,7 +2084,7 @@ return numbered.test(t)||
 commands.test(t)||
 questions.test(t);
 
-                        }
+}
 
 function looksLikeHeading(text){
 
@@ -2076,6 +2102,369 @@ const patterns=
 return patterns.test(t);
 
 }
+
+
+/* ===== محرك بناء الهيكل: الوحدات ← الدروس ← التدريبات ← الأسئلة ===== */
+
+const QUESTION_COMMANDS=/(?:^|[\s\n،؛:])(?:أجب عن|أجب|أكمل|استخرج|أعرب|علل|وازن|هات|اذكر|اختر|ضع|صحح|بين|حدد|فسر|قارن|استنتج|ناقش|وضح|اقرأ ثم أجب|املأ|كوّن|كون|مثّل|مثل|عيّن|عين|اضبط|حوّل|حول|اشرح|ما المقصود|ما معنى|ما سبب|لماذا|ما الفرق)(?=\s|$)/;
+
+function toLatinDigits(str){
+return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
+function classifyQuestion(text,subject){
+
+const t=String(text||'');
+
+let type='سؤال عام',skill='فهم المطلوب وتطبيق القاعدة';
+
+const rules=[
+[/أعرب|إعراب/,'إعراب','تحليل نحوي وتحديد العلامات الإعرابية'],
+[/استخرج|عيّن|عين |حدد|ما تحته خط/,'استخراج وتحديد','تمييز الشاهد أو القاعدة داخل النص'],
+[/أكمل|املأ|ضع .* مناسب/,'إكمال','تطبيق القاعدة في سياق ناقص'],
+[/اختر|ضع دائرة|الصواب|الإجابة الصحيحة/,'اختيار من متعدد','التمييز بين الخيارات'],
+[/صحح|اضبط|الخطأ/,'تصحيح','اكتشاف الخطأ وتصويبه'],
+[/علل|لماذا|ما سبب/,'تعليل','تفسير الحكم بالقاعدة'],
+[/قارن|وازن|ما الفرق/,'مقارنة وموازنة','إدراك أوجه الشبه والاختلاف'],
+[/كوّن|كون |هات|مثّل|مثل |اذكر.*مثال|أنشئ/,'تكوين وتمثيل','إنتاج أمثلة أو جمل وفق القاعدة'],
+[/حوّل|حول /,'تحويل','تحويل الصيغة مع بقاء المعنى'],
+[/اقرأ|استنتج|ناقش|ما الفكرة|ما المقصود|ما معنى|وضح|فسر|اشرح|بين /,'فهم وشرح','فهم النص وتفسيره']
+];
+
+for(const [re,ty,sk] of rules){
+if(re.test(t)){type=ty;skill=sk;break;}
+}
+
+const sub=String(subject||'');
+
+let domain='عام';
+
+if(/نحو|صرف|قواعد/.test(sub)) domain='نحوي';
+else if(/أدب|نصوص|قراءة/.test(sub)) domain='أدبي';
+else if(/بلاغة/.test(sub)) domain='بلاغي';
+
+return {type,skill,domain};
+
+}
+
+function buildBookStructure(pages,subject){
+
+const unitRe=/^(?:الوحدة|الباب|الفصل)\s+\S+.{0,80}$/;
+
+const exerciseRe=/^(?:تدريبات?|التطبيقات?|التقويم|أسئلة|اختبر نفسك|اختبر معلوماتك|النشاط|تطبيق)(?:\s|:|$)/;
+
+const lessonStrictRe=/^الدرس\s+\S+/;
+
+const numberedRe=/^\s*([0-9٠-٩]{1,2})\s*[-ـ.)،:]\s*(\S.*)$/;
+
+const subRe=/^\s*([أ-ي])\s*[-ـ.)]\s*(\S.*)$/;
+
+const units=[];
+
+let unit=null,lesson=null,question=null,inExercise=false;
+
+let uid=0,lid=0,qid=0,autoNum=0;
+
+function ensureUnit(page){
+
+if(!unit){
+
+unit={id:'u'+(++uid),title:'محتوى الكتاب',page,lessons:[]};
+
+units.push(unit);
+
+}
+
+return unit;
+
+}
+
+function newLesson(title,page,isGeneral){
+
+ensureUnit(page);
+
+lesson={
+id:'l'+(++lid),
+title:title.slice(0,120),
+startPage:page,
+endPage:page,
+general:!!isGeneral,
+questions:[]
+};
+
+unit.lessons.push(lesson);
+
+question=null;inExercise=false;autoNum=0;
+
+return lesson;
+
+}
+
+function newQuestion(num,text,page){
+
+if(!lesson) newLesson('تدريبات عامة (قبل أول درس مُكتشف)',page,true);
+
+const n=num?parseInt(toLatinDigits(num),10):(++autoNum);
+
+autoNum=n;
+
+question={
+id:'q'+(++qid),
+lessonId:lesson.id,
+num:n,
+page,
+text:text.trim(),
+subs:[]
+};
+
+lesson.questions.push(question);
+
+return question;
+
+}
+
+for(const p of pages){
+
+if(!p.hasText) continue;
+
+const lines=String(p.text||'')
+.split('\n')
+.map(x=>x.replace(/\s+/g,' ').trim())
+.filter(Boolean);
+
+for(const line of lines){
+
+/* وحدة جديدة */
+if(line.length<=90&&unitRe.test(line)){
+
+unit={id:'u'+(++uid),title:line,page:p.page,lessons:[]};
+
+units.push(unit);
+
+lesson=null;question=null;inExercise=false;
+
+continue;
+
+}
+
+/* درس جديد (صريح) */
+if(line.length<=110&&lessonStrictRe.test(line)){
+
+newLesson(line,p.page);
+
+continue;
+
+}
+
+/* بداية قسم التدريبات */
+if(line.length<=45&&exerciseRe.test(line)){
+
+if(!lesson) newLesson('تدريبات عامة (قبل أول درس مُكتشف)',p.page,true);
+
+inExercise=true;question=null;
+
+continue;
+
+}
+
+/* عنوان درس محتمل (غير صريح) */
+const words=line.split(' ').length;
+
+if(!inExercise&&words<=6&&looksLikeHeading(line)&&!/[.:]$/.test(line)&&!numberedRe.test(line)&&(!lesson||lesson.title!==line)){
+
+newLesson(line,p.page);
+
+continue;
+
+}
+
+/* سؤال مرقّم */
+const m=line.match(numberedRe);
+
+if(m&&(inExercise||QUESTION_COMMANDS.test(m[2]))){
+
+newQuestion(m[1],m[2],p.page);
+
+continue;
+
+}
+
+/* سؤال فرعي */
+const sm=line.match(subRe);
+
+if(sm&&question){
+
+question.subs.push(sm[2].trim());
+
+continue;
+
+}
+
+/* سؤال بصيغة أمر دون رقم */
+if(inExercise&&QUESTION_COMMANDS.test(line)){
+
+newQuestion(null,line,p.page);
+
+continue;
+
+}
+
+/* تتمة سؤال سابق */
+if(question&&inExercise&&question.text.length<500){
+
+question.text+=' '+line;
+
+}
+
+}
+
+if(lesson) lesson.endPage=p.page;
+
+}
+
+/* التصنيف وربط الدروس */
+let totalQ=0,totalL=0;
+
+for(const u of units){
+
+totalL+=u.lessons.length;
+
+for(const l of u.lessons){
+
+for(const q of l.questions){
+
+const c=classifyQuestion(q.text+' '+q.subs.join(' '),subject);
+
+q.type=c.type;q.skill=c.skill;q.domain=c.domain;
+
+q.lessonTitle=l.title;
+
+totalQ++;
+
+}
+
+}
+
+}
+
+return {
+version:1,
+method:'heuristic',
+units,
+stats:{units:units.length,lessons:totalL,questions:totalQ}
+};
+
+}
+
+function renderStructureHTML(st){
+
+if(!st||!st.units||!st.units.length){
+
+return '<p class="analysis-note">لم يتمكن المحرك من بناء هيكل الدروس والتدريبات من النص المستخرج.</p>';
+
+}
+
+let html='<h4 style="margin:14px 0 8px">هيكل الكتاب: الوحدات ← الدروس ← الأسئلة</h4>';
+
+html+='<p class="analysis-note" style="background:#eef6ff;color:#1b4b82">'+
+st.stats.units+' وحدة • '+st.stats.lessons+' درس محتمل • '+st.stats.questions+' سؤال مستخرج</p>';
+
+for(const u of st.units){
+
+html+='<details class="tree-unit"><summary>'+escapeHTML(u.title)+
+' <small>— صفحة '+u.page+' • '+u.lessons.length+' درس</small></summary>';
+
+for(const l of u.lessons){
+
+html+='<details class="tree-lesson"><summary>'+escapeHTML(l.title)+
+' <small>— الصفحات '+l.startPage+'–'+l.endPage+' • '+l.questions.length+' سؤال</small></summary>';
+
+html+='<div class="q-actions" style="margin:4px 0 6px"><button onclick="openAnalyzedPage('+l.startPage+')">فتح بداية الدرس</button></div>';
+
+if(!l.questions.length){
+
+html+='<p class="analysis-note">لم تُرصد أسئلة داخل هذا الدرس.</p>';
+
+}
+
+for(const q of l.questions){
+
+html+='<div class="q-item"><span class="q-num">'+q.num+'</span>'+
+'<span class="q-chip">'+escapeHTML(q.type)+'</span>'+
+escapeHTML(q.text.slice(0,220))+
+' <small style="color:var(--muted)">— صفحة '+q.page+'</small>';
+
+if(q.subs.length){
+
+html+='<ul class="q-subs">'+q.subs.slice(0,8).map(x=>'<li>'+escapeHTML(x.slice(0,120))+'</li>').join('')+'</ul>';
+
+}
+
+html+='<div class="q-actions">'+
+'<button onclick="openAnalyzedPage('+q.page+')">📖 صفحة السؤال</button>'+
+'<button onclick="prepareQuestion(\''+q.id+'\')">🤖 جهّز للحل والشرح</button>'+
+'</div></div>';
+
+}
+
+html+='</details>';
+
+}
+
+html+='</details>';
+
+}
+
+return html;
+
+}
+
+/* تجهيز حزمة السؤال لإرسالها لاحقاً إلى الخادم الآمن (لا يتم أي اتصال بالذكاء الاصطناعي هنا) */
+function prepareQuestion(qid){
+
+const book=books.find(x=>x.id===analysisBookId);
+
+const a=book&&book.analysis;
+
+if(!a||!a.structure) return;
+
+for(const u of a.structure.units){
+
+for(const l of u.lessons){
+
+const q=l.questions.find(x=>x.id===qid);
+
+if(!q) continue;
+
+const context=(a.pages||[])
+.filter(p=>p.page>=l.startPage&&p.page<=l.endPage&&p.hasText)
+.map(p=>'[صفحة '+p.page+']\n'+p.text)
+.join('\n\n')
+.slice(0,8000);
+
+window.lastQuestionPayload={
+book:book.name,
+subject:book.subject||'',
+unit:u.title,
+lesson:l.title,
+lessonPages:[l.startPage,l.endPage],
+question:{number:q.num,page:q.page,text:q.text,subQuestions:q.subs,type:q.type,skill:q.skill,domain:q.domain},
+lessonContext:context,
+rules:'اقرأ سياق الدرس وقواعده أولاً، ولا تجب قبل تحديد القاعدة المناسبة، واذكر رقم الصفحة والمصدر الذي استندت إليه.'
+};
+
+console.log('حزمة السؤال المجهزة:',window.lastQuestionPayload);
+
+showToast('تم تجهيز السؤال '+q.num+' (صفحة '+q.page+'). الحل بالذكاء الاصطناعي بانتظار ربط الخادم الآمن.');
+
+return;
+
+}
+
+}
+
+}
+
 
 async function startBookAnalysis(){
 
@@ -2194,9 +2583,13 @@ await new Promise(resolve=>setTimeout(resolve,0));
 
 }
 
+const structure=buildBookStructure(pages,book.subject);
+
+document.getElementById('anQuestions').textContent=structure.stats.questions;
+
 const analysis={
 
-version:1,
+version:2,
 
 createdAt:new Date().toISOString(),
 
@@ -2211,6 +2604,8 @@ totalChars,
 questionPages,
 
 headings:headings.slice(0,250),
+
+structure,
 
 pages
 
@@ -2290,11 +2685,19 @@ tx.onerror=()=>reject(tx.error||new Error('تعذر حفظ التحليل'));
 
 function renderAnalysisResults(a){
 
+if(!a.structure&&a.pages){
+
+const bk=books.find(x=>x.id===analysisBookId);
+
+a.structure=buildBookStructure(a.pages,bk&&bk.subject);
+
+}
+
 const headings=a.headings||[];
 
 const qpages=a.questionPages||[];
 
-let html='<h4 style="margin:14px 0 8px">العناوين المحتملة التي رصدها النظام</h4>';
+let html=renderStructureHTML(a.structure)+'<h4 style="margin:14px 0 8px">العناوين المحتملة التي رصدها النظام</h4>';
 
 if(headings.length){
 
@@ -2328,7 +2731,7 @@ html+='<p class="analysis-note">تنبيه: '+a.scannedPages+' صفحة تبدو
 
 }
 
-html+='<p class="analysis-note">هذه نسخة القراءة والاكتشاف الأولي فقط؛ لا تُعد العناوين أو مواضع الأسئلة تصنيفاً نهائياً، ولم يتم توليد إجابات. ستأتي مرحلة التحليل الدلالي بالذكاء الاصطناعي بعد ربط المنصة بخادم API آمن.</p>';
+html+='<p class="analysis-note">هذا الهيكل مبني على قواعد استدلالية (عناوين وترقيم وصيغ أوامر) وقد يحتاج مراجعة. لم يتم توليد أي إجابات بعد؛ ستأتي مرحلة التحليل الدلالي والحل بالذكاء الاصطناعي بعد ربط المنصة بخادم API آمن.</p>';
 
 document.getElementById('analysisResults').innerHTML=html;
 
