@@ -381,6 +381,155 @@ font-size:12px;
 color:var(--muted);
 }
 
+/* محرك تحليل الكتب */
+
+.analysis-btn {
+background:#17264f;
+color:#fff;
+border:0;
+border-radius:9px;
+padding:10px 8px;
+font-size:11px;
+flex:1;
+}
+
+.secondary-btn {
+background:#eef1f8;
+color:#263c80;
+border:1px solid #dfe4f0;
+border-radius:9px;
+padding:10px 14px;
+font-family:inherit;
+cursor:pointer;
+}
+
+.analysis-modal {
+display:none;
+position:fixed;
+inset:0;
+background:#101a35c9;
+z-index:120;
+align-items:center;
+justify-content:center;
+padding:12px;
+}
+
+.analysis-modal.show {
+display:flex;
+}
+
+.analysis-box {
+background:#fff;
+width:100%;
+max-width:760px;
+max-height:94vh;
+overflow:auto;
+border-radius:18px;
+padding:18px;
+}
+
+.analysis-head {
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+border-bottom:1px solid var(--border);
+padding-bottom:12px;
+margin-bottom:14px;
+}
+
+.analysis-progress {
+height:9px;
+background:#edf0f7;
+border-radius:20px;
+overflow:hidden;
+margin:12px 0;
+}
+
+.analysis-progress span {
+display:block;
+height:100%;
+width:0;
+background:linear-gradient(90deg,#263c80,#e6ad35);
+transition:width .2s;
+}
+
+.analysis-status {
+background:#f4f6fb;
+border-radius:12px;
+padding:12px;
+font-size:13px;
+line-height:1.9;
+margin:12px 0;
+}
+
+.analysis-grid {
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+margin:12px 0;
+}
+
+.analysis-stat {
+background:#f7f8fc;
+border:1px solid var(--border);
+padding:12px;
+border-radius:12px;
+}
+
+.analysis-stat strong {
+display:block;
+font-size:22px;
+color:var(--primary);
+}
+
+.analysis-list {
+margin:12px 0;
+padding:0;
+list-style:none;
+}
+
+.analysis-list li {
+padding:10px;
+border-bottom:1px solid var(--border);
+font-size:13px;
+line-height:1.8;
+}
+
+.analysis-list small {
+color:var(--muted);
+}
+
+.analysis-note {
+font-size:12px;
+color:#8a5a00;
+background:#fff7e5;
+padding:12px;
+border-radius:10px;
+line-height:1.9;
+}
+
+.analysis-actions {
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:14px;
+}
+
+.analysis-actions button {
+flex:1;
+min-width:130px;
+}
+
+@media(max-width:520px) {
+.analysis-grid {
+grid-template-columns:1fr 1fr;
+}
+.analysis-box {
+padding:13px;
+}
+}
+
 /* الأقسام */
 
 .page-section {
@@ -748,7 +897,6 @@ grid-template-columns:1fr;
 
 </style>
 </head>
-
 <body>
 
 <div class="app">
@@ -1051,8 +1199,73 @@ onchange="goToPage()"
 
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- نافذة تحليل الكتاب -->
 
+<div class="analysis-modal" id="analysisModal">
+
+<div class="analysis-box">
+
+<div class="analysis-head">
+
+<div>
+<h3>🤖 محرك تحليل الكتب</h3>
+<p id="analysisBookTitle" style="font-size:12px;color:#8791a8;margin-top:4px"></p>
+</div>
+
+<button class="close-btn" onclick="closeAnalysis()">×</button>
+
+</div>
+
+<div class="analysis-status" id="analysisStatus">
+جاهز لتحليل الكتاب.
+</div>
+
+<div class="analysis-progress">
+<span id="analysisProgress"></span>
+</div>
+
+<div class="analysis-grid" id="analysisStats" style="display:none">
+
+<div class="analysis-stat">
+<strong id="anPages">0</strong>
+<small>صفحات تمت قراءتها</small>
+</div>
+
+<div class="analysis-stat">
+<strong id="anTextPages">0</strong>
+<small>صفحات بها نص قابل للاستخراج</small>
+</div>
+
+<div class="analysis-stat">
+<strong id="anScanned">0</strong>
+<small>صفحات تحتاج OCR</small>
+</div>
+
+<div class="analysis-stat">
+<strong id="anQuestions">0</strong>
+<small>مواضع أسئلة محتملة</small>
+</div>
+
+</div>
+
+<div id="analysisResults"></div>
+
+<div class="analysis-actions">
+
+<button class="primary-btn" id="startAnalysisBtn" onclick="startBookAnalysis()">
+ابدأ قراءة وتحليل الكتاب
+</button>
+
+<button class="secondary-btn" onclick="closeAnalysis()">
+إغلاق
+</button>
+
+</div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
 <script>
 
 // إعداد PDF.js
@@ -1264,10 +1477,16 @@ const html = filtered.length ? filtered.map(b=>`
 
 <p>📄 عدد الصفحات: ${b.pages}</p>
 
+<p>🤖 حالة التحليل: ${b.analysis ? 'تمت القراءة الأولية' : 'لم يُحلل بعد'}</p>
+
 <div class="book-actions">
 
 <button class="primary-btn" onclick="openBook(${b.id})">
 فتح الكتاب
+</button>
+
+<button class="analysis-btn" onclick="analyzeBook(${b.id})">
+🤖 تحليل
 </button>
 
 <button class="danger-btn" onclick="deleteBook(${b.id})">
@@ -1760,6 +1979,350 @@ renderPDFPage();
 }
 
 });
+
+// =============================================
+// محرك تحليل الكتب - الإصدار الأول
+// استخراج النص من PDF + اكتشاف الصفحات المصورة
+// لا ينشئ إجابات أو أسئلة غير موجودة في المصدر.
+// =============================================
+
+let analysisBookId = null;
+
+let analysisRunning = false;
+
+function analyzeBook(id){
+
+const book = books.find(x=>x.id===id);
+
+if(!book) return;
+
+analysisBookId = id;
+
+document.getElementById('analysisBookTitle').textContent =
+book.name+' — '+(book.subject||'مادة غير محددة');
+
+document.getElementById('analysisStatus').textContent =
+book.analysis
+? 'يوجد تحليل محفوظ لهذا الكتاب. يمكنك إعادة التحليل لتحديث النتائج.'
+: 'سيقرأ النظام صفحات الكتاب ويستخرج النصوص القابلة للبحث، ثم يرصد مواضع الأسئلة والعناوين المحتملة.';
+
+document.getElementById('analysisProgress').style.width='0%';
+
+document.getElementById('analysisResults').innerHTML='';
+
+document.getElementById('analysisStats').style.display='none';
+
+document.getElementById('startAnalysisBtn').disabled=false;
+
+document.getElementById('startAnalysisBtn').textContent =
+book.analysis?'إعادة تحليل الكتاب':'ابدأ قراءة وتحليل الكتاب';
+
+document.getElementById('analysisModal').classList.add('show');
+
+}
+
+function closeAnalysis(){
+
+if(analysisRunning && !confirm('التحليل جارٍ. هل تريد إغلاق النافذة؟ سيستمر التحليل حتى ينتهي.')) return;
+
+document.getElementById('analysisModal').classList.remove('show');
+
+}
+
+function updateAnalysisStatus(message,percent){
+
+document.getElementById('analysisStatus').textContent=message;
+
+document.getElementById('analysisProgress').style.width=
+Math.max(0,Math.min(100,percent))+'%';
+
+}
+
+function looksLikeQuestion(text){
+
+return /(?:^|\n)\s*(?:[0-9٠-٩]+\s*[-ـ.)]|[أ-ي]\s*[-ـ.)]|السؤال|أجب|أكمل|استخرج|أعرب|علل|وازن|هات|اذكر|اختر|ضع|صحح|ما\s|ماذا\s)/m.test(text);
+
+}
+
+function looksLikeHeading(text){
+
+const t=text.replace(/\s+/g,' ').trim();
+
+if(t.length<3||t.length>100) return false;
+
+return /^(?:الوحدة|الفصل|الدرس|موضوع|تدريبات|تدريب|التطبيقات|التقويم|المفعول|الفاعل|المبتدأ|الخبر|النعت|الحال|التمييز|الممنوع|الأسماء|الأفعال|الإعراب|الصرف|البلاغة|النصوص|الإملاء)/.test(t);
+
+}
+
+async function startBookAnalysis(){
+
+if(analysisRunning) return;
+
+const book=books.find(x=>x.id===analysisBookId);
+
+if(!book) return;
+
+analysisRunning=true;
+
+const btn=document.getElementById('startAnalysisBtn');
+
+btn.disabled=true;
+
+btn.textContent='جارٍ التحليل...';
+
+document.getElementById('analysisStats').style.display='grid';
+
+document.getElementById('analysisResults').innerHTML='';
+
+try{
+
+const pdf=await pdfjsLib.getDocument({
+data:book.file.slice(0),
+useSystemFonts:true
+}).promise;
+
+const pages=[];
+
+const headings=[];
+
+const questionPages=[];
+
+let textPages=0;
+
+let scannedPages=0;
+
+let totalChars=0;
+
+for(let n=1;n<=pdf.numPages;n++){
+
+const page=await pdf.getPage(n);
+
+const tc=await page.getTextContent();
+
+const text=tc.items.map(i=>i.str||'').join(' ').replace(/[ \t]+/g,' ').trim();
+
+const hasText=text.replace(/\s/g,'').length>=25;
+
+if(hasText){
+
+textPages++;
+
+totalChars+=text.length;
+
+}else{
+
+scannedPages++;
+
+}
+
+const entry={
+page:n,
+text:text.slice(0,12000),
+hasText,
+questionCandidate:hasText&&looksLikeQuestion(text)
+};
+
+pages.push(entry);
+
+if(entry.questionCandidate) questionPages.push(n);
+
+if(hasText){
+
+const lines=text.split(/(?<=[.!؟])\s+|\n/).map(x=>x.trim()).filter(Boolean);
+
+for(const line of lines){
+
+if(looksLikeHeading(line)){
+
+headings.push({
+page:n,
+text:line.slice(0,160)
+});
+
+}
+
+}
+
+}
+
+document.getElementById('anPages').textContent=n;
+
+document.getElementById('anTextPages').textContent=textPages;
+
+document.getElementById('anScanned').textContent=scannedPages;
+
+document.getElementById('anQuestions').textContent=questionPages.length;
+
+updateAnalysisStatus(
+'قراءة الصفحة '+n+' من '+pdf.numPages+' ...',
+Math.round(n/pdf.numPages*100)
+);
+
+if(n%4===0){
+
+await new Promise(resolve=>setTimeout(resolve,0));
+
+}
+
+}
+
+const analysis={
+
+version:1,
+
+createdAt:new Date().toISOString(),
+
+totalPages:pdf.numPages,
+
+textPages,
+
+scannedPages,
+
+totalChars,
+
+questionPages,
+
+headings:headings.slice(0,250),
+
+pages
+
+};
+
+await saveBookAnalysis(book.id,analysis);
+
+book.analysis=analysis;
+
+renderBooks();
+
+updateAnalysisStatus(
+'اكتملت القراءة الأولية. النتائج محفوظة داخل بيانات هذا الكتاب.',
+100
+);
+
+renderAnalysisResults(analysis);
+
+}catch(err){
+
+console.error(err);
+
+updateAnalysisStatus(
+'تعذر تحليل الكتاب: '+(err.message||'خطأ غير معروف'),
+0
+);
+
+showToast('حدث خطأ أثناء تحليل الكتاب');
+
+}finally{
+
+analysisRunning=false;
+
+btn.disabled=false;
+
+btn.textContent='إعادة تحليل الكتاب';
+
+}
+
+}
+
+function saveBookAnalysis(id,analysis){
+
+return new Promise((resolve,reject)=>{
+
+const tx=db.transaction('books','readwrite');
+
+const store=tx.objectStore('books');
+
+const req=store.get(id);
+
+req.onsuccess=()=>{
+
+const b=req.result;
+
+if(!b){
+
+reject(new Error('الكتاب غير موجود'));
+
+return;
+
+}
+
+b.analysis=analysis;
+
+store.put(b);
+
+};
+
+tx.oncomplete=()=>resolve();
+
+tx.onerror=()=>reject(tx.error||new Error('تعذر حفظ التحليل'));
+
+});
+
+}
+
+function renderAnalysisResults(a){
+
+const headings=a.headings||[];
+
+const qpages=a.questionPages||[];
+
+let html='<h4 style="margin:14px 0 8px">العناوين المحتملة التي رصدها النظام</h4>';
+
+if(headings.length){
+
+html+='<ul class="analysis-list">'+
+
+headings.slice(0,60).map(h=>
+'<li>'+escapeHTML(h.text)+' <small>— الصفحة '+h.page+'</small></li>'
+).join('')+
+
+'</ul>';
+
+}else{
+
+html+='<p class="analysis-note">لم يتم التعرف آلياً على عناوين واضحة في النص المستخرج.</p>';
+
+}
+
+html+='<h4 style="margin:14px 0 8px">صفحات تحتوي على مواضع أسئلة محتملة</h4>';
+
+html+=qpages.length
+
+? '<p>'+qpages.map(n=>
+'<button class="secondary-btn" style="margin:3px" onclick="openAnalyzedPage('+n+')">صفحة '+n+'</button>'
+).join('')+'</p>'
+
+: '<p class="analysis-note">لم يتم رصد صياغات أسئلة واضحة في النص القابل للاستخراج.</p>';
+
+if(a.scannedPages>0){
+
+html+='<p class="analysis-note">تنبيه: '+a.scannedPages+' صفحة تبدو مصورة أو لا تحتوي على نص قابل للاستخراج. تحتاج هذه الصفحات إلى OCR عربي قبل اعتماد استخراج الدروس والتدريبات منها.</p>';
+
+}
+
+html+='<p class="analysis-note">هذه نسخة القراءة والاكتشاف الأولي فقط؛ لا تُعد العناوين أو مواضع الأسئلة تصنيفاً نهائياً، ولم يتم توليد إجابات. ستأتي مرحلة التحليل الدلالي بالذكاء الاصطناعي بعد ربط المنصة بخادم API آمن.</p>';
+
+document.getElementById('analysisResults').innerHTML=html;
+
+}
+
+function openAnalyzedPage(page){
+
+const id=analysisBookId;
+
+closeAnalysis();
+
+openBook(id).then(()=>{
+
+currentPage=page;
+
+fitMode='width';
+
+renderPDFPage();
+
+});
+
+}
 
 // الخصائص القادمة
 
