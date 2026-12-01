@@ -2036,21 +2036,44 @@ document.getElementById('analysisStatus').textContent=message;
 document.getElementById('analysisProgress').style.width=
 Math.max(0,Math.min(100,percent))+'%';
 
-}
-
 function looksLikeQuestion(text){
 
-return /(?:^|\n)\s*(?:[0-9٠-٩]+\s*[-ـ.)]|[أ-ي]\s*[-ـ.)]|السؤال|أجب|أكمل|استخرج|أعرب|علل|وازن|هات|اذكر|اختر|ضع|صحح|ما\s|ماذا\s)/m.test(text);
+const t=String(text||'')
+.replace(/ـ/g,'')
+.replace(/[ \t]+/g,' ')
+.trim();
 
-}
+if(!t) return false;
+
+const numbered=
+/(?:^|\n)\s*(?:[0-9٠-٩]{1,2}\s*[-ـ.)،:]|[أبجدهـوزحطيكلمنسعفصقرشتثخذضظغ]\s*[-ـ.)،:])/m;
+
+const commands=
+/(?:^|[\s\n،؛:])(?:أجب عن|أجب|أكمل|استخرج|أعرب|علل|وازن|هات|اذكر|اختر|ضع|صحح|بين|حدد|فسر|قارن|استنتج|ناقش|وضح|اقرأ ثم أجب)(?=\s|$)/;
+
+const questions=
+/(?:ما المقصود|ما معنى|ما سبب|لماذا|كيف|متى|أين|من هو|من هي|ماذا تعرف|ما الفرق)/;
+
+return numbered.test(t)||
+commands.test(t)||
+questions.test(t);
+
+                        }
 
 function looksLikeHeading(text){
 
-const t=text.replace(/\s+/g,' ').trim();
+const t=String(text||'')
+.replace(/\s+/g,' ')
+.trim();
 
-if(t.length<3||t.length>100) return false;
+if(t.length<3||t.length>120) return false;
 
-return /^(?:الوحدة|الفصل|الدرس|موضوع|تدريبات|تدريب|التطبيقات|التقويم|المفعول|الفاعل|المبتدأ|الخبر|النعت|الحال|التمييز|الممنوع|الأسماء|الأفعال|الإعراب|الصرف|البلاغة|النصوص|الإملاء)/.test(t);
+if(/[؟?!،؛]$/.test(t)) return false;
+
+const patterns=
+/^(?:الوحدة|الفصل|الدرس|الموضوع|موضوع|تدريبات|تدريب|التطبيقات|التطبيق|التقويم|المراجعة|النشاط|النص|القراءة|المفعول|الفاعل|المبتدأ|الخبر|النعت|الحال|التمييز|الاستثناء|المنادى|الممنوع|الأسماء|الأفعال|الإعراب|الصرف|البلاغة|النصوص|الإملاء|التعبير|المشتقات|المصادر|الجملة|الأساليب|الهمزة|علامات الترقيم)/;
+
+return patterns.test(t);
 
 }
 
@@ -2099,7 +2122,12 @@ const page=await pdf.getPage(n);
 
 const tc=await page.getTextContent();
 
-const text=tc.items.map(i=>i.str||'').join(' ').replace(/[ \t]+/g,' ').trim();
+const text=tc.items.map(i=>
+(i.str||'')+(i.hasEOL?'\n':' ')
+).join('')
+.replace(/[ \t]+/g,' ')
+.replace(/\n{2,}/g,'\n')
+.trim();
 
 const hasText=text.replace(/\s/g,'').length>=25;
 
