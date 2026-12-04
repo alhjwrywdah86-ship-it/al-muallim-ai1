@@ -1416,9 +1416,12 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 // =============================================
 
 const AI_PROXY_STORAGE_KEY = 'almuallim_ai_proxy_url';
+const DEFAULT_AI_PROXY_URL = 'https://dashcloudflarecom.alhjwrywdah86.workers.dev';
 
 function getAIProxyUrl() {
-return (localStorage.getItem(AI_PROXY_STORAGE_KEY) || '').trim().replace(/\/+$/, '');
+const saved = localStorage.getItem(AI_PROXY_STORAGE_KEY);
+const raw = saved !== null ? saved : DEFAULT_AI_PROXY_URL;
+return raw.trim().replace(/\/+$/, '');
 }
 
 function updateProxyUIStatus() {
