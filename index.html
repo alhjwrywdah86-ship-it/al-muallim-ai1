@@ -1401,6 +1401,10 @@ onchange="goToPage()"
 ابدأ قراءة وتحليل الكتاب
 </button>
 
+<button class="secondary-btn" id="refineBtn" onclick="refineBookStructure()">
+🔎 دمج ومراجعة الصفحات الناقصة
+</button>
+
 <button class="secondary-btn" onclick="closeAnalysis()">
 إغلاق
 </button>
@@ -2869,6 +2873,15 @@ let html='<h4 style="margin:14px 0 8px">هيكل الكتاب: الوحدات �
 html+='<p class="analysis-note" style="background:#eef6ff;color:#1b4b82">'+
 methodLabel+' • '+st.stats.units+' وحدة • '+st.stats.lessons+' درس • '+st.stats.questions+' سؤال مستخرج</p>';
 
+if(st.meta&&st.meta.refinedAt){
+
+const unc=(st.meta.uncoveredPages||[]).slice(0,30);
+
+html+='<p class="analysis-note" style="background:#f0fdf4;color:#166534">تمت مراجعة '+(st.meta.checkedPages||0)+' صفحة ناقصة وإضافة '+(st.meta.addedQuestions||0)+' سؤال.'+
+(unc.length?' صفحات ما زالت خارج الهيكل: '+unc.join('، ')+'.':'')+'</p>';
+
+}
+
 for(const u of st.units){
 
 html+='<details class="tree-unit" open><summary>'+escapeHTML(u.title)+
@@ -3113,6 +3126,457 @@ showToast('تعذر الاتصال بالخادم الآمن');
 }
 
 
+
+/* ===== تحسين الهيكل: دمج أجزاء الدرس الواحد ومراجعة الصفحات الناقصة ===== */
+
+function normTitle(t){
+return String(t||'')
+.replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+.replace(/[إأآ]/g,'ا')
+.replace(/ى/g,'ي')
+.replace(/ة/g,'ه')
+.replace(/^(?:الدرس|درس)\s+/,'')
+.replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g,' ')
+.trim();
+}
+
+function questionKey(q){
+return (Number(q.page)||0)+'|'+toLatinDigits(String(q.num||'')).trim()+'|'+normTitle(q.text).slice(0,25);
+}
+
+function uniqueStrings(arr){
+const seen=new Set(),out=[];
+for(const x of (arr||[])){
+const s=String(x||'').trim();
+const k=normTitle(s).slice(0,60)||s;
+if(s&&!seen.has(k)){seen.add(k);out.push(s);}
+}
+return out;
+}
+
+/* دمج الدروس المتكررة (نفس العنوان في صفحات متجاورة) وحذف الأسئلة المكررة وإعادة ترقيم المعرّفات */
+function consolidateStructure(structure){
+
+if(!structure||!Array.isArray(structure.units)) return structure;
+
+const items=[];
+
+for(const u of structure.units){
+
+for(const l of (u.lessons||[])){
+
+const start=Number(l.startPage)||Number(u.page)||1;
+
+let end=Number(l.endPage)||start;
+
+if(end<start) end=start;
+
+items.push({
+unitTitle:u.title,
+order:items.length,
+lesson:{
+title:l.title,
+startPage:start,
+endPage:end,
+general:l.general,
+rulesOrSummary:Array.isArray(l.rulesOrSummary)?l.rulesOrSummary.slice():[],
+examples:Array.isArray(l.examples)?l.examples.slice():[],
+questions:Array.isArray(l.questions)?l.questions.slice():[]
+}
+});
+
+}
+
+}
+
+items.sort((a,b)=>(a.lesson.startPage-b.lesson.startPage)||(a.order-b.order));
+
+const merged=[];
+
+for(const it of items){
+
+const key=normTitle(it.lesson.title);
+
+let target=null;
+
+if(key){
+
+for(let i=merged.length-1;i>=0&&i>=merged.length-6;i--){
+
+const m=merged[i];
+
+if(normTitle(m.lesson.title)===key&&it.lesson.startPage<=m.lesson.endPage+2){
+
+target=m;
+
+break;
+
+}
+
+}
+
+}
+
+if(target){
+
+const a=target.lesson,b=it.lesson;
+
+a.startPage=Math.min(a.startPage,b.startPage);
+
+a.endPage=Math.max(a.endPage,b.endPage);
+
+a.questions.push(...b.questions);
+
+a.rulesOrSummary.push(...b.rulesOrSummary);
+
+a.examples.push(...b.examples);
+
+}else{
+
+merged.push(it);
+
+}
+
+}
+
+const numOf=q=>parseInt(toLatinDigits(String(q.num||'')),10)||0;
+
+for(const m of merged){
+
+const seen=new Set(),qs=[];
+
+for(const q of m.lesson.questions){
+
+const k=questionKey(q);
+
+if(seen.has(k)) continue;
+
+seen.add(k);
+
+qs.push(q);
+
+}
+
+qs.sort((x,y)=>((Number(x.page)||0)-(Number(y.page)||0))||(numOf(x)-numOf(y)));
+
+m.lesson.questions=qs;
+
+m.lesson.rulesOrSummary=uniqueStrings(m.lesson.rulesOrSummary);
+
+m.lesson.examples=uniqueStrings(m.lesson.examples);
+
+}
+
+const units=[];
+
+let uid=0,lid=0,qid=0,totalL=0,totalQ=0,cur=null,curKey='';
+
+for(const m of merged){
+
+const uk=normTitle(m.unitTitle)||'محتوى الكتاب';
+
+if(!cur||uk!==curKey){
+
+cur={id:'u'+(++uid),title:String(m.unitTitle||'محتوى الكتاب'),page:m.lesson.startPage,lessons:[]};
+
+units.push(cur);
+
+curKey=uk;
+
+}
+
+const l=m.lesson;
+
+l.id='l'+(++lid);
+
+for(const q of l.questions){
+
+q.id='q'+(++qid);
+
+q.lessonId=l.id;
+
+q.lessonTitle=l.title;
+
+totalQ++;
+
+}
+
+cur.lessons.push(l);
+
+cur.page=Math.min(cur.page,l.startPage);
+
+totalL++;
+
+}
+
+return {
+version:Math.max(3,structure.version||0),
+method:structure.method,
+units,
+stats:{units:units.length,lessons:totalL,questions:totalQ},
+meta:structure.meta
+};
+
+}
+
+function computeCoverage(structure){
+
+const covered=new Set(),qPages=new Set();
+
+for(const u of structure.units){
+
+for(const l of u.lessons){
+
+for(let p=l.startPage;p<=l.endPage&&p-l.startPage<250;p++) covered.add(p);
+
+for(const q of l.questions) qPages.add(Number(q.page)||0);
+
+}
+
+}
+
+return {covered,qPages};
+
+}
+
+function pageHasExerciseSignals(text){
+
+const lines=String(text||'').split('\n').map(normalizeArabicLine).filter(Boolean);
+
+const nums=lines.filter(l=>/^\s*[0-9٠-٩]{1,2}\s*[-ـ.)،:]/.test(l)).length;
+
+const head=lines.some(l=>l.length<=55&&/^(?:التدريبات|تدريبات?|التدريب\s+\S+|التطبيقات?|تطبيقات|التقويم|أسئلة|اختبر)/.test(l));
+
+return head||(nums>=2&&QUESTION_COMMANDS.test(String(text||'')));
+
+}
+
+/* الصفحات الناقصة: خارج أي درس، أو فيها تدريبات ولم يُستخرج منها أي سؤال */
+function findPagesNeedingReview(pages,structure){
+
+const {covered,qPages}=computeCoverage(structure);
+
+const out=[];
+
+for(const p of pages){
+
+if(!p.hasText||!p.text||p.text.length<80) continue;
+
+const ex=pageHasExerciseSignals(p.text);
+
+const gap=!covered.has(p.page);
+
+if(gap&&p.page<=3&&!ex) continue;
+
+if(gap||(ex&&!qPages.has(p.page))) out.push(p.page);
+
+}
+
+return out;
+
+}
+
+/* إعادة تحليل الصفحات الناقصة على دفعات صغيرة (صفحتان مع صفحة سياق سابقة) ثم دمج النتائج */
+async function refineStructureWithAI(book,pages,structure,onStatus){
+
+const baseUrl=getAIProxyUrl();
+
+let st=consolidateStructure(structure);
+
+if(!baseUrl||!st||!st.units) return {structure:st,checked:0,added:0,failCalls:0,total:0};
+
+const textMap=new Map(pages.filter(p=>p.hasText&&p.text).map(p=>[p.page,p]));
+
+const need=findPagesNeedingReview(pages,st);
+
+const groups=[];
+
+for(const n of need){
+
+const g=groups[groups.length-1];
+
+if(g&&n===g[g.length-1]+1&&g.length<2) g.push(n); else groups.push([n]);
+
+}
+
+const limited=groups.slice(0,30);
+
+const beforeQ=st.stats.questions;
+
+const newUnits=[];
+
+let checked=0,failCalls=0;
+
+for(let gi=0;gi<limited.length;gi++){
+
+const g=limited[gi];
+
+const gset=new Set(g);
+
+const list=[];
+
+if(textMap.has(g[0]-1)) list.push(textMap.get(g[0]-1));
+
+g.forEach(n=>{if(textMap.has(n)) list.push(textMap.get(n));});
+
+if(onStatus) onStatus('مراجعة الصفحات الناقصة: صفحة '+g.join(' و')+' ('+(gi+1)+' من '+limited.length+')...',gi,limited.length);
+
+try{
+
+const res=await fetchWithRetry(baseUrl+'/api/analyze-structure',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+bookName:book.name,
+subject:book.subject||'',
+specialty:book.specialty||'',
+grade:book.grade||'',
+pagesChunk:list.map(p=>({page:p.page,text:p.text.slice(0,4500)}))
+})
+},3);
+
+const data=await res.json();
+
+if(Array.isArray(data.units)){
+
+for(const u of data.units){
+
+const ls=(Array.isArray(u.lessons)?u.lessons:[])
+.filter(l=>{
+const s0=Number(l.startPage)||Number(u.startPage)||g[0];
+const e0=Number(l.endPage)||s0;
+return g.some(n=>n>=s0&&n<=e0);
+})
+.map(l=>Object.assign({},l,{
+questions:(Array.isArray(l.questions)?l.questions:[]).filter(q=>!q.page||gset.has(Number(q.page)))
+}));
+
+if(ls.length) newUnits.push(Object.assign({},u,{lessons:ls}));
+
+}
+
+checked+=g.length;
+
+}
+
+}catch(e){
+
+failCalls++;
+
+console.error('Refine group failed:',g,e);
+
+}
+
+await new Promise(r=>setTimeout(r,1200));
+
+}
+
+if(newUnits.length){
+
+const conv=mergeAIUnitsIntoStructure(newUnits,{units:[]},book.subject);
+
+st=consolidateStructure({
+version:st.version,
+method:st.method,
+units:[...st.units,...(conv.units||[])],
+meta:st.meta
+});
+
+}
+
+const cov=computeCoverage(st);
+
+const stillUncovered=pages
+.filter(p=>p.hasText&&p.text&&p.text.length>=80&&p.page>3&&!cov.covered.has(p.page))
+.map(p=>p.page);
+
+st.meta={
+refinedAt:new Date().toISOString(),
+checkedPages:checked,
+failedCalls:failCalls,
+addedQuestions:st.stats.questions-beforeQ,
+uncoveredPages:stillUncovered
+};
+
+return {structure:st,checked,added:st.stats.questions-beforeQ,failCalls,total:limited.length};
+
+}
+
+/* زر: دمج ومراجعة الصفحات الناقصة على تحليل محفوظ دون إعادة قراءة الكتاب */
+async function refineBookStructure(){
+
+if(analysisRunning) return;
+
+const book=books.find(x=>x.id===analysisBookId);
+
+if(!book||!book.analysis||!book.analysis.structure){
+
+showToast('حلّل الكتاب أولاً ثم استخدم هذا الزر');
+
+return;
+
+}
+
+if(!getAIProxyUrl()){
+
+showToast('اربط الخادم الذكي أولاً');
+
+return;
+
+}
+
+analysisRunning=true;
+
+const btn=document.getElementById('refineBtn');
+
+const mainBtn=document.getElementById('startAnalysisBtn');
+
+if(btn) btn.disabled=true;
+
+if(mainBtn) mainBtn.disabled=true;
+
+try{
+
+const a=book.analysis;
+
+const res=await refineStructureWithAI(book,a.pages||[],a.structure,
+(msg,i,total)=>updateAnalysisStatus(msg,Math.round((i/Math.max(1,total))*100)));
+
+a.structure=res.structure;
+
+await saveBookAnalysis(book.id,a);
+
+book.analysis=a;
+
+renderBooks();
+
+document.getElementById('anQuestions').textContent=a.structure.stats.questions;
+
+renderAnalysisResults(a);
+
+let msg='اكتملت المراجعة: دُمجت أجزاء الدروس المتكررة، وروجعت '+res.checked+' صفحة، وأُضيف '+res.added+' سؤال.';
+
+if(res.failCalls) msg+=' تعذرت مراجعة '+res.failCalls+' دفعة، أعد الضغط لمحاولتها.';
+
+updateAnalysisStatus(msg,100);
+
+}catch(err){
+
+console.error(err);
+
+updateAnalysisStatus('تعذرت المراجعة: '+(err.message||'خطأ غير معروف'),0);
+
+}finally{
+
+analysisRunning=false;
+
+if(btn) btn.disabled=false;
+
+if(mainBtn) mainBtn.disabled=false;
+
+}
+
+}
 
 /* طلب شبكة مع إعادة محاولة عند ازدحام الخادم أو انقطاع الاتصال */
 async function fetchWithRetry(url,opts,tries){
@@ -3521,6 +3985,8 @@ let structure=buildBookStructure(pages,book.subject);
 
 let aiNote='';
 
+let refineNote='';
+
 if(hasProxy&&textPages>0){
 
 try{
@@ -3530,6 +3996,23 @@ const aiUnits=await analyzeStructureWithAI(book,pages);
 if(aiUnits&&aiUnits.length){
 
 structure=mergeAIUnitsIntoStructure(aiUnits,structure,book.subject);
+
+structure=consolidateStructure(structure);
+
+try{
+
+const rf=await refineStructureWithAI(book,pages,structure,
+(msg,i,total)=>updateAnalysisStatus(msg,96+Math.round((i/Math.max(1,total))*3)));
+
+structure=rf.structure;
+
+refineNote='اكتمل التحليل الدلالي وبُني الهيكل ✓ — دُمجت أجزاء الدروس، وروجعت '+rf.checked+' صفحة ناقصة، وأُضيف '+rf.added+' سؤال.';
+
+}catch(rfErr){
+
+console.error('Refine fallback:',rfErr);
+
+}
 
 }
 
@@ -3582,7 +4065,7 @@ book.analysis=analysis;
 renderBooks();
 
 updateAnalysisStatus(
-aiNote || (structure.method==='ai-semantic'
+aiNote || refineNote || (structure.method==='ai-semantic'
 ? 'اكتمل التحليل الدلالي بالذكاء الاصطناعي وحُفظت الدروس والأسئلة في مكتبتك ✓'
 : 'اكتملت القراءة الأولية وبناء هيكل الدروس. اربط الخادم الآمن لتفعيل الفهم الدلالي والحل.'),
 100
