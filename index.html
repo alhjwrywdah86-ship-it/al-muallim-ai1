@@ -3122,7 +3122,9 @@ for(let a=1;a<=tries;a++){
 try{
 const res=await fetch(url,opts);
 if(res.ok) return res;
-lastErr=new Error('HTTP '+res.status);
+let body='';
+try{body=(await res.text()).slice(0,300);}catch(_){}
+lastErr=new Error('HTTP '+res.status+(body?' — '+body:''));
 if(![408,429,500,502,503,504].includes(res.status)) throw lastErr;
 }catch(e){
 lastErr=e;
@@ -3158,6 +3160,7 @@ mimeType:'image/jpeg'
 })
 },3);
 const data=await res.json();
+if(data&&data.error) throw new Error(String(data.error).slice(0,300));
 return String(data.text||'').trim();
 }
 
@@ -3388,7 +3391,7 @@ await new Promise(resolve=>setTimeout(resolve,0));
 }
 
 /* ===== قراءة الصفحات غير القابلة للاستخراج بالرؤية الذكية تلقائياً ===== */
-let visionRead=0,visionFailed=0,visionCached=0;
+let visionRead=0,visionFailed=0,visionCached=0,lastVisionErr='';
 
 if(hasProxy){
 
@@ -3428,7 +3431,7 @@ await saveBookAnalysis(book.id,partial);
 book.analysis=partial;
 };
 
-let done=0;
+let done=0,consecFail=0;
 
 for(const entry of targets){
 
@@ -3458,19 +3461,41 @@ standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_f
 
 let text='';
 
+for(let attempt=1;attempt<=4&&!text;attempt++){
 try{
 text=await visionReadPage(pdfRender,book,entry.page,baseUrl);
+if(!text) lastVisionErr='رد فارغ من الخادم للصفحة '+entry.page;
 }catch(vErr){
-console.error('Vision page '+entry.page+' failed:',vErr);
+console.error('Vision page '+entry.page+' attempt '+attempt+' failed:',vErr);
+lastVisionErr=vErr.message||'خطأ غير معروف';
+if(attempt<4){
+const limited=/429|quota|rate|exhaust|overload|unavailable|high demand|busy/i.test(lastVisionErr);
+const wait=limited?20:4;
+for(let w=wait;w>0;w--){
+updateAnalysisStatus(
+(limited?'الخادم مشغول (حد الطلبات). ':'تعذرت القراءة. ')+'إعادة محاولة الصفحة '+entry.page+' بعد '+w+' ثانية (محاولة '+attempt+' من 4)...',
+10+Math.round((done/targets.length)*45)
+);
+await new Promise(r=>setTimeout(r,1000));
+}
+}
+}
 }
 
 if(text&&text.length>=15){
 applyVision(entry,text,false);
+consecFail=0;
 }else{
-visionFailed++;
+consecFail++;
 }
 
-await new Promise(r=>setTimeout(r,500));
+/* إيقاف مبكر إذا تكرر الفشل بسبب خلل ثابت (مفتاح/حصة/مسار) بدل إضاعة الوقت */
+if(consecFail>=3){
+break;
+}
+
+/* تباطؤ مقصود لتفادي حد الطلبات في الخدمة المجانية */
+await new Promise(r=>setTimeout(r,4500));
 
 if(visionRead>0&&visionRead%8===0){
 try{await checkpoint();}catch(cErr){console.error(cErr);}
@@ -3483,6 +3508,8 @@ document.getElementById('anScanned').textContent=scannedPages;
 document.getElementById('anQuestions').textContent=questionPages.length;
 
 }
+
+visionFailed=pages.filter(e=>!e.hasText).length;
 
 questionPages.sort((a,b)=>a-b);
 
@@ -3517,7 +3544,7 @@ showToast('تعذر الاتصال بالخادم، تم الحفظ بالتحل
 }
 
 if(!aiNote&&visionFailed>0){
-aiNote='تعذرت قراءة '+visionFailed+' صفحة بالرؤية الذكية. اضغط «إعادة تحليل الكتاب» وسيُكمل من حيث توقف دون إعادة قراءة الصفحات التي نجحت.';
+aiNote='تعذرت قراءة '+visionFailed+' صفحة بالرؤية الذكية. السبب: '+(lastVisionErr||'غير معروف')+' — اضغط «إعادة تحليل الكتاب» وسيُكمل من حيث توقف دون إعادة قراءة الصفحات التي نجحت.';
 }
 
 document.getElementById('anQuestions').textContent=structure.stats.questions;
