@@ -3395,6 +3395,8 @@ let visionRead=0,visionFailed=0,visionCached=0,lastVisionErr='';
 
 if(hasProxy){
 
+const baseUrl=getAIProxyUrl();
+
 const prevMap=new Map(((book.analysis&&book.analysis.pages)||[])
 .filter(p=>p.visionAnalyzed&&p.text&&p.text.length>=15)
 .map(p=>[p.page,p]));
