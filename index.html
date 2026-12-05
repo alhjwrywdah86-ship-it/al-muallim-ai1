@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#17264f">
+<meta name="author" content="الأستاذ وضاح أحمد حسن الزليل">
+<!-- حقوق الملكية: إعداد وتصميم الأستاذ وضاح أحمد حسن الزليل -->
 <title>المدرس الذكي | AL-MUALLIM AI</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -627,6 +629,8 @@ padding:13px;
 .q-actions button.btn-ai{background:#263c80;color:#fff;border-color:#263c80}
 .q-actions button.btn-explain{background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe}
 
+.copyright-footer{margin-top:35px;padding:16px 10px;border-top:1px solid var(--border);text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.9}
+
 /* الأقسام */
 
 .page-section {
@@ -1044,7 +1048,8 @@ grid-template-columns:1fr;
 
 <div class="sidebar-footer">
 AL-MUALLIM AI<br>
-من كتابك إلى تجربة تعليمية ذكية
+من كتابك إلى تجربة تعليمية ذكية<br>
+<span style="display:block;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff20;color:#f4c65d;font-weight:700;line-height:1.8">© حقوق الملكية<br>إعداد وتصميم<br>الأستاذ وضاح أحمد حسن الزليل</span>
 </div>
 
 </aside>
@@ -1151,6 +1156,8 @@ oninput="renderBooks()"
 <div class="book-grid" id="bookGrid" style="margin-top:20px"></div>
 
 </section>
+
+<footer class="copyright-footer">© حقوق الملكية محفوظة — إعداد وتصميم الأستاذ وضاح أحمد حسن الزليل</footer>
 
 </main>
 </div>
@@ -2744,6 +2751,7 @@ if(!textOnlyPages.length) return null;
 const chunkSize=5;
 
 const collectedUnits=[];
+let failedChunks=0,okChunks=0,lastChunkErr='';
 
 for(let i=0;i<textOnlyPages.length;i+=chunkSize){
 
@@ -2754,7 +2762,9 @@ updateAnalysisStatus(
 Math.min(96,55+Math.round(((i+chunk.length)/textOnlyPages.length)*40))
 );
 
-const res=await fetch(baseUrl+'/api/analyze-structure',{
+let res;
+try{
+res=await fetchWithRetry(baseUrl+'/api/analyze-structure',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
 body:JSON.stringify({
@@ -2764,12 +2774,11 @@ specialty:book.specialty||'',
 grade:book.grade||'',
 pagesChunk:chunk
 })
-});
-
-if(!res.ok){
-
-throw new Error('تعذر الاتصال بخادم التحليل الذكي (HTTP '+res.status+')');
-
+},3);
+}catch(chunkErr){
+failedChunks++;
+lastChunkErr=chunkErr.message||'';
+continue;
 }
 
 const data=await res.json();
@@ -2778,8 +2787,14 @@ if(Array.isArray(data.units)){
 
 collectedUnits.push(...data.units);
 
+okChunks++;
+
 }
 
+}
+
+if(!okChunks&&failedChunks){
+throw new Error('تعذر الاتصال بخادم التحليل الذكي ('+lastChunkErr+')');
 }
 
 return collectedUnits;
@@ -3099,6 +3114,53 @@ showToast('تعذر الاتصال بالخادم الآمن');
 
 
 
+/* طلب شبكة مع إعادة محاولة عند ازدحام الخادم أو انقطاع الاتصال */
+async function fetchWithRetry(url,opts,tries){
+tries=tries||3;
+let lastErr=null;
+for(let a=1;a<=tries;a++){
+try{
+const res=await fetch(url,opts);
+if(res.ok) return res;
+lastErr=new Error('HTTP '+res.status);
+if(![408,429,500,502,503,504].includes(res.status)) throw lastErr;
+}catch(e){
+lastErr=e;
+if(e&&/HTTP 4(?!08|29)/.test(String(e.message))) throw e;
+}
+if(a<tries) await new Promise(r=>setTimeout(r,2500*a));
+}
+throw lastErr||new Error('فشل الطلب');
+}
+
+/* قراءة صفحة واحدة بالرؤية الذكية باستخدام ملف PDF مفتوح مسبقاً (أسرع من إعادة فتحه لكل صفحة) */
+async function visionReadPage(pdfDoc,book,pageNum,baseUrl){
+const page=await pdfDoc.getPage(pageNum);
+const vp=page.getViewport({scale:1.5});
+const canvas=document.createElement('canvas');
+canvas.width=Math.floor(vp.width);
+canvas.height=Math.floor(vp.height);
+await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+const imageBase64=canvas.toDataURL('image/jpeg',0.85).split(',')[1]||'';
+canvas.width=0;canvas.height=0;
+if(!imageBase64) throw new Error('تعذر تصوير الصفحة');
+const res=await fetchWithRetry(baseUrl+'/api/analyze-page-image',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+bookName:book.name,
+subject:book.subject||'',
+specialty:book.specialty||'',
+grade:book.grade||'',
+page:pageNum,
+imageBase64,
+mimeType:'image/jpeg'
+})
+},3);
+const data=await res.json();
+return String(data.text||'').trim();
+}
+
 /* فحص ما إذا كان النص المستخرج مشوّهاً أو يفتقر إلى حروف عربية واضحة */
 function isGarbledArabicText(text){
 const clean = String(text || '').replace(/\s+/g, '');
@@ -3245,7 +3307,7 @@ let totalChars=0;
 
 const hasProxy=!!getAIProxyUrl();
 
-const readWeight=hasProxy?55:100;
+const readWeight=hasProxy?10:100;
 
 for(let n=1;n<=pdf.numPages;n++){
 
@@ -3325,6 +3387,107 @@ await new Promise(resolve=>setTimeout(resolve,0));
 
 }
 
+/* ===== قراءة الصفحات غير القابلة للاستخراج بالرؤية الذكية تلقائياً ===== */
+let visionRead=0,visionFailed=0,visionCached=0;
+
+if(hasProxy){
+
+const prevMap=new Map(((book.analysis&&book.analysis.pages)||[])
+.filter(p=>p.visionAnalyzed&&p.text&&p.text.length>=15)
+.map(p=>[p.page,p]));
+
+const targets=pages.filter(e=>!e.hasText);
+
+let pdfRender=null;
+
+const applyVision=(entry,text,fromCache)=>{
+entry.text=text.slice(0,12000);
+entry.hasText=true;
+entry.needsVision=false;
+entry.visionAnalyzed=true;
+entry.questionCandidate=looksLikeQuestion(text);
+textPages++;
+scannedPages--;
+totalChars+=text.length;
+if(entry.questionCandidate) questionPages.push(entry.page);
+text.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{
+if(looksLikeHeading(line)) headings.push({page:entry.page,text:line.slice(0,160)});
+});
+if(fromCache) visionCached++; else visionRead++;
+};
+
+const emptyStructure={version:1,method:'heuristic',units:[],stats:{units:0,lessons:0,questions:0}};
+
+const checkpoint=async()=>{
+const partial={
+version:4,createdAt:new Date().toISOString(),totalPages:pdf.numPages,
+textPages,scannedPages,totalChars,questionPages:[...questionPages],
+headings:headings.slice(0,250),structure:emptyStructure,pages
+};
+await saveBookAnalysis(book.id,partial);
+book.analysis=partial;
+};
+
+let done=0;
+
+for(const entry of targets){
+
+done++;
+
+const cached=prevMap.get(entry.page);
+
+if(cached){
+applyVision(entry,cached.text,true);
+}else{
+
+updateAnalysisStatus(
+'قراءة الصفحة '+entry.page+' بالذكاء الاصطناعي البصري ('+done+' من '+targets.length+')... يرجى إبقاء الشاشة مفتوحة',
+10+Math.round((done/targets.length)*45)
+);
+
+if(!pdfRender){
+pdfRender=await pdfjsLib.getDocument({
+data:book.file.slice(0),
+disableFontFace:true,
+useSystemFonts:false,
+cMapUrl:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+cMapPacked:true,
+standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
+}).promise;
+}
+
+let text='';
+
+try{
+text=await visionReadPage(pdfRender,book,entry.page,baseUrl);
+}catch(vErr){
+console.error('Vision page '+entry.page+' failed:',vErr);
+}
+
+if(text&&text.length>=15){
+applyVision(entry,text,false);
+}else{
+visionFailed++;
+}
+
+await new Promise(r=>setTimeout(r,500));
+
+if(visionRead>0&&visionRead%8===0){
+try{await checkpoint();}catch(cErr){console.error(cErr);}
+}
+
+}
+
+document.getElementById('anTextPages').textContent=textPages;
+document.getElementById('anScanned').textContent=scannedPages;
+document.getElementById('anQuestions').textContent=questionPages.length;
+
+}
+
+questionPages.sort((a,b)=>a-b);
+
+}
+
 let structure=buildBookStructure(pages,book.subject);
 
 let aiNote='';
@@ -3351,6 +3514,10 @@ showToast('تعذر الاتصال بالخادم، تم الحفظ بالتحل
 
 }
 
+}
+
+if(!aiNote&&visionFailed>0){
+aiNote='تعذرت قراءة '+visionFailed+' صفحة بالرؤية الذكية. اضغط «إعادة تحليل الكتاب» وسيُكمل من حيث توقف دون إعادة قراءة الصفحات التي نجحت.';
 }
 
 document.getElementById('anQuestions').textContent=structure.stats.questions;
