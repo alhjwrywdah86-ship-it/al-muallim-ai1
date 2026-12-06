@@ -440,6 +440,15 @@ padding-bottom:12px;
 margin-bottom:14px;
 }
 
+.analysis-sticky {
+position:sticky;
+top:-18px;
+z-index:6;
+background:#fff;
+padding:6px 0 2px;
+margin-top:-6px;
+}
+
 .analysis-progress {
 height:9px;
 background:#edf0f7;
@@ -630,6 +639,47 @@ padding:13px;
 .q-actions button.btn-explain{background:#f5f3ff;color:#5b21b6;border-color:#ddd6fe}
 
 .copyright-footer{margin-top:35px;padding:16px 10px;border-top:1px solid var(--border);text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.9}
+
+/* قاعة الدروس الذكية */
+.hall{position:fixed;inset:0;background:var(--bg);z-index:150;display:none;flex-direction:column}
+.hall.show{display:flex}
+.hall-header{background:#17264f;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.hall-back{border:0;background:#ffffff20;color:#fff;padding:9px 13px;border-radius:9px;font-size:13px;white-space:nowrap}
+.hall-title{font-size:16px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hall-body{flex:1;overflow-y:auto;padding:14px;max-width:760px;width:100%;margin:0 auto}
+.hall-book{background:linear-gradient(120deg,#263c80,#526ac0);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.hall-book h3{font-family:'Aref Ruqaa',serif;font-size:27px;color:#f4c65d;margin-bottom:4px}
+.hall-book p{font-size:12px;color:#dbe4ff;line-height:1.9}
+.hall-bar{height:9px;background:#ffffff30;border-radius:20px;overflow:hidden;margin:12px 0 6px}
+.hall-bar span{display:block;height:100%;background:#e6ad35;border-radius:20px;transition:width .3s}
+.hall-bar.light{background:#e8ebf3;margin:8px 0}
+.hall-bar.light span{background:var(--green)}
+.hall-resume{width:100%;margin-bottom:14px;padding:14px}
+.hall-unit{background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.hall-unit>summary{padding:13px 14px;font-weight:800;font-size:14px;line-height:1.7;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hall-unit>summary small{color:var(--muted);font-weight:600;font-size:11px;white-space:nowrap}
+.hall-lessons{padding:2px 10px 10px}
+.hall-lesson{border:1px solid var(--border);border-radius:12px;padding:11px;margin-top:8px;background:#fbfcff}
+.hall-lesson-top{display:flex;gap:10px;align-items:flex-start}
+.hall-num{min-width:30px;height:30px;border-radius:50%;background:#eef2ff;color:#3b4fb8;font-weight:800;display:grid;place-items:center;font-size:13px}
+.hall-lesson h4{font-size:14px;line-height:1.7;flex:1}
+.hall-meta{font-size:11px;color:var(--muted);margin:3px 0 0}
+.hall-chip{font-size:10px;padding:2px 9px;border-radius:20px;font-weight:700;white-space:nowrap}
+.chip-new{background:#eef1f8;color:#55607a}
+.chip-started{background:#fff4d6;color:#8a5a00}
+.chip-done{background:#dcf7ec;color:#0b7a55}
+.hall-lesson .primary-btn{width:100%;margin-top:6px}
+.hall-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0;font-size:13px;line-height:1.9}
+.hall-card h4{font-size:14px;margin-bottom:6px}
+.hall-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.hall-step{border:1px dashed #cbd5e1;border-radius:11px;padding:10px;font-size:12px;text-align:center;color:#8791a8;background:#fff}
+.hall-step.on{border:1px solid #9db2f5;background:#f0f4ff;color:#263c80;font-weight:700}
+.hall-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.hall-actions button{flex:1;min-width:140px}
+.hall-nav{display:flex;gap:8px;margin:14px 0 30px}
+.hall-nav button{flex:1}
+.hall-q{padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px;line-height:1.9}
+.hall-q:last-child{border-bottom:none}
 
 /* الأقسام */
 
@@ -1276,6 +1326,22 @@ required
 </div>
 </div>
 
+<!-- قاعة الدروس الذكية -->
+
+<div class="hall" id="hall">
+
+<div class="hall-header">
+
+<button class="hall-back" id="hallBackBtn" onclick="hallBack()">→ المكتبة</button>
+
+<div class="hall-title" id="hallTitle">🎓 قاعة الدروس</div>
+
+</div>
+
+<div class="hall-body" id="hallBody"></div>
+
+</div>
+
 <!-- عارض PDF -->
 
 <div class="reader" id="reader">
@@ -1359,12 +1425,16 @@ onchange="goToPage()"
 <button class="secondary-btn" style="padding:5px 10px;font-size:11px" onclick="openAISettingsModal()">⚙️ ضبط رابط الخادم</button>
 </div>
 
+<div class="analysis-sticky">
+
 <div class="analysis-status" id="analysisStatus">
 جاهز لتحليل الكتاب.
 </div>
 
 <div class="analysis-progress">
 <span id="analysisProgress"></span>
+</div>
+
 </div>
 
 <div class="analysis-grid" id="analysisStats" style="display:none">
@@ -1720,6 +1790,10 @@ return `
 
 </div>
 
+<button class="primary-btn gold-btn" style="width:100%;margin-top:8px" onclick="openHall(${b.id})">
+🎓 قاعة الدروس
+</button>
+
 </div>
 
 `;
@@ -1761,6 +1835,11 @@ books.slice(-3).reverse().map(b=>`
 <button class="primary-btn" style="width:100%;margin-top:12px"
 onclick="openBook(${b.id})">
 فتح الكتاب
+</button>
+
+<button class="primary-btn gold-btn" style="width:100%;margin-top:8px"
+onclick="openHall(${b.id})">
+🎓 قاعة الدروس
 </button>
 
 </div>
@@ -1810,6 +1889,8 @@ const tx = db.transaction('books','readwrite');
 tx.objectStore('books').delete(id);
 
 tx.oncomplete = function() {
+
+try{localStorage.removeItem('almuallim_progress_'+id);}catch(e){}
 
 loadBooks();
 
@@ -3505,11 +3586,23 @@ return {structure:st,checked,added:st.stats.questions-beforeQ,failCalls,total:li
 /* زر: دمج ومراجعة الصفحات الناقصة على تحليل محفوظ دون إعادة قراءة الكتاب */
 async function refineBookStructure(){
 
-if(analysisRunning) return;
+const statusEl=document.getElementById('analysisStatus');
+
+if(statusEl&&statusEl.scrollIntoView) statusEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+if(analysisRunning){
+
+updateAnalysisStatus('التحليل جارٍ الآن، انتظر حتى ينتهي.',0);
+
+return;
+
+}
 
 const book=books.find(x=>x.id===analysisBookId);
 
 if(!book||!book.analysis||!book.analysis.structure){
+
+updateAnalysisStatus('لا يوجد تحليل محفوظ لهذا الكتاب. اضغط «ابدأ قراءة وتحليل الكتاب» أولاً.',0);
 
 showToast('حلّل الكتاب أولاً ثم استخدم هذا الزر');
 
@@ -3519,11 +3612,31 @@ return;
 
 if(!getAIProxyUrl()){
 
+updateAnalysisStatus('اربط الخادم الذكي أولاً من زر «ضبط رابط الخادم».',0);
+
 showToast('اربط الخادم الذكي أولاً');
 
 return;
 
 }
+
+const pagesNoText=(book.analysis.pages||[]).filter(p=>!p.hasText).length;
+
+if(pagesNoText>0){
+
+updateAnalysisStatus('في هذا الكتاب '+pagesNoText+' صفحة بلا نص قابل للقراءة، فلا يمكن مراجعتها قبل قراءتها بالذكاء الاصطناعي.',0);
+
+if(confirm('في هذا الكتاب '+pagesNoText+' صفحة نصها غير قابل للاستخراج، فيلزم قراءتها بالذكاء الاصطناعي أولاً (قد يستغرق عدة دقائق). هل تريد بدء إعادة التحليل الكامل الآن؟')){
+
+startBookAnalysis();
+
+}
+
+return;
+
+}
+
+updateAnalysisStatus('جارٍ دمج الدروس ومراجعة الصفحات الناقصة...',1);
 
 analysisRunning=true;
 
@@ -3575,6 +3688,472 @@ if(btn) btn.disabled=false;
 if(mainBtn) mainBtn.disabled=false;
 
 }
+
+}
+
+/* ===== قاعة الدروس الذكية (المرحلة الثانية - الخطوة 1) ===== */
+
+const HALL_PROGRESS_PREFIX='almuallim_progress_';
+
+let hallBookId=null,hallModel=null,hallProg={},hallListScroll=0,hallCurrentIdx=null;
+
+function hallLoadProgress(bookId){
+try{return JSON.parse(localStorage.getItem(HALL_PROGRESS_PREFIX+bookId)||'{}')||{};}catch(e){return {};}
+}
+
+function hallSaveProgress(){
+try{localStorage.setItem(HALL_PROGRESS_PREFIX+hallBookId,JSON.stringify(hallProg));}
+catch(e){showToast('تعذر حفظ التقدم على هذا الجهاز');}
+}
+
+function hallLessonKey(l){
+return normTitle(l.title)+'@'+(Number(l.startPage)||1);
+}
+
+function hallStatus(key){
+return (hallProg[key]&&hallProg[key].status)||'new';
+}
+
+function hallPercent(key){
+const s=hallStatus(key);
+return s==='done'?100:(s==='started'?40:0);
+}
+
+/* تحويل هيكل التحليل إلى مسار تعلم: تجميع الوحدات المتفرقة وإخفاء صفحات الغلاف والفهرس */
+function buildHallModel(book){
+
+const st=book&&book.analysis&&book.analysis.structure;
+
+if(!st||!Array.isArray(st.units)||!st.units.length) return null;
+
+const FRONT=/غلاف|بيانات الكتاب|فهرس|المحتويات|حقوق|المعلومات الإدارية|الصفحات التمهيدية|مقدمة الكتاب|صفحة العنوان/;
+
+const UNIT=/^\s*(?:الوحدة|الباب|الفصل)\s+\S+/;
+
+let hidden=0;
+
+const pieces=[];
+
+for(const u of st.units){
+
+const lessons=(u.lessons||[]).filter(l=>{
+
+const front=FRONT.test(String(l.title||''))&&!(l.questions&&l.questions.length)&&(Number(l.startPage)||1)<=12;
+
+if(front){hidden++;return false;}
+
+return true;
+
+});
+
+if(!lessons.length) continue;
+
+pieces.push({title:String(u.title||'محتوى الكتاب'),real:UNIT.test(String(u.title||'')),lessons});
+
+}
+
+if(!pieces.length) return null;
+
+const realCount=pieces.filter(x=>x.real).length;
+
+let groups=[];
+
+if(realCount>=2){
+
+let cur=null;
+
+for(const pc of pieces){
+
+if(pc.real||!cur){
+
+cur={title:pc.real?pc.title:'مدخل الكتاب',lessons:[]};
+
+groups.push(cur);
+
+}
+
+cur.lessons.push(...pc.lessons);
+
+}
+
+}else{
+
+for(const pc of pieces){
+
+const last=groups[groups.length-1];
+
+if(last&&normTitle(last.title)===normTitle(pc.title)){
+
+last.lessons.push(...pc.lessons);
+
+}else{
+
+groups.push({title:pc.title,lessons:pc.lessons.slice()});
+
+}
+
+}
+
+}
+
+if(groups.length>30){
+
+const all=[];
+
+groups.forEach(g=>all.push(...g.lessons));
+
+groups=[];
+
+for(let i=0;i<all.length;i+=10){
+
+const part=all.slice(i,i+10);
+
+groups.push({
+title:'الدروس '+(i+1)+'–'+(i+part.length)+' (الصفحات '+(Number(part[0].startPage)||1)+'–'+(Number(part[part.length-1].endPage)||1)+')',
+lessons:part
+});
+
+}
+
+}
+
+const flat=[];
+
+groups.forEach((g,gi)=>{
+
+g.lessons=g.lessons.map(l=>{
+
+const item={
+idx:flat.length,
+gi,
+key:hallLessonKey(l),
+title:String(l.title||'درس'),
+startPage:Number(l.startPage)||1,
+endPage:Number(l.endPage)||Number(l.startPage)||1,
+questions:Array.isArray(l.questions)?l.questions:[],
+rules:Array.isArray(l.rulesOrSummary)?l.rulesOrSummary:[],
+examples:Array.isArray(l.examples)?l.examples:[]
+};
+
+flat.push(item);
+
+return item;
+
+});
+
+});
+
+return {groups,flat,hidden};
+
+}
+
+function openHall(bookId){
+
+const book=books.find(b=>b.id===bookId);
+
+if(!book) return;
+
+const model=buildHallModel(book);
+
+if(!model){
+
+showToast('حلّل الكتاب أولاً (زر 🤖 تحليل) ثم ادخل قاعة الدروس');
+
+return;
+
+}
+
+hallBookId=bookId;
+
+hallModel=model;
+
+hallProg=hallLoadProgress(bookId);
+
+hallListScroll=0;
+
+hallCurrentIdx=null;
+
+document.getElementById('sidebar').classList.remove('open');
+
+document.getElementById('hall').classList.add('show');
+
+renderHallList();
+
+}
+
+function closeHall(){
+
+document.getElementById('hall').classList.remove('show');
+
+hallBookId=null;
+
+hallModel=null;
+
+hallCurrentIdx=null;
+
+}
+
+function hallBack(){
+
+if(hallCurrentIdx!==null){
+
+renderHallList();
+
+}else{
+
+closeHall();
+
+}
+
+}
+
+function hallLessonCardHTML(l){
+
+const status=hallStatus(l.key);
+
+const pc=hallPercent(l.key);
+
+const chipTxt={new:'لم يبدأ',started:'قيد التعلم',done:'مكتمل ✓'}[status]||'لم يبدأ';
+
+const btn=status==='new'?'ابدأ التعلم':(status==='started'?'تابع التعلم':'راجع الدرس');
+
+return '<div class="hall-lesson">'+
+'<div class="hall-lesson-top"><div class="hall-num">'+(l.idx+1)+'</div>'+
+'<h4>'+escapeHTML(l.title)+'</h4>'+
+'<span class="hall-chip chip-'+status+'">'+chipTxt+'</span></div>'+
+'<div class="hall-meta">الصفحات '+l.startPage+'–'+l.endPage+' • '+l.questions.length+' تدريب</div>'+
+'<div class="hall-bar light"><span style="width:'+pc+'%"></span></div>'+
+'<button class="primary-btn" onclick="openHallLesson('+l.idx+')">'+btn+'</button>'+
+'</div>';
+
+}
+
+function renderHallList(){
+
+const book=books.find(b=>b.id===hallBookId);
+
+if(!book||!hallModel) return;
+
+hallCurrentIdx=null;
+
+document.getElementById('hallTitle').textContent='🎓 قاعة الدروس';
+
+document.getElementById('hallBackBtn').textContent='→ المكتبة';
+
+const flat=hallModel.flat;
+
+const total=flat.length;
+
+const done=flat.filter(l=>hallStatus(l.key)==='done').length;
+
+const overall=total?Math.round(flat.reduce((sum,l)=>sum+hallPercent(l.key),0)/total):0;
+
+let html='<div class="hall-book"><h3>'+escapeHTML(book.name)+'</h3>'+
+'<p>'+escapeHTML(book.subject||'')+(book.grade?' • '+escapeHTML(book.grade):'')+' • '+book.pages+' صفحة</p>'+
+'<div class="hall-bar"><span style="width:'+overall+'%"></span></div>'+
+'<p>'+done+' من '+total+' درس مكتمل • الإنجاز '+overall+'%</p></div>';
+
+const last=hallProg._last?flat.find(l=>l.key===hallProg._last):null;
+
+if(last&&hallStatus(last.key)!=='done'){
+
+html+='<button class="primary-btn gold-btn hall-resume" onclick="openHallLesson('+last.idx+')">▶ تابع من حيث توقفت: '+escapeHTML(last.title)+'</button>';
+
+}
+
+hallModel.groups.forEach((g,gi)=>{
+
+const gdone=g.lessons.filter(l=>hallStatus(l.key)==='done').length;
+
+const active=g.lessons.some(l=>hallStatus(l.key)==='started');
+
+html+='<details class="hall-unit"'+((gi===0||active)?' open':'')+'><summary><span>'+escapeHTML(g.title)+'</span><small>'+gdone+'/'+g.lessons.length+' درس</small></summary><div class="hall-lessons">';
+
+g.lessons.forEach(l=>{html+=hallLessonCardHTML(l);});
+
+html+='</div></details>';
+
+});
+
+if(hallModel.hidden){
+
+html+='<p class="analysis-note">أُخفيت '+hallModel.hidden+' صفحة تمهيدية (غلاف أو فهرس) من مسار التعلم.</p>';
+
+}
+
+const body=document.getElementById('hallBody');
+
+body.innerHTML=html;
+
+body.scrollTop=hallListScroll;
+
+}
+
+function openHallLesson(idx){
+
+if(!hallModel) return;
+
+const l=hallModel.flat[idx];
+
+if(!l) return;
+
+const body=document.getElementById('hallBody');
+
+if(hallCurrentIdx===null) hallListScroll=body.scrollTop;
+
+hallCurrentIdx=idx;
+
+if(hallStatus(l.key)==='new'){
+
+hallProg[l.key]={status:'started',openedAt:new Date().toISOString()};
+
+}
+
+hallProg._last=l.key;
+
+hallSaveProgress();
+
+renderHallLesson();
+
+}
+
+function renderHallLesson(){
+
+const l=hallModel&&hallModel.flat[hallCurrentIdx];
+
+if(!l) return;
+
+const group=hallModel.groups[l.gi];
+
+const status=hallStatus(l.key);
+
+const chipTxt={new:'لم يبدأ',started:'قيد التعلم',done:'مكتمل ✓'}[status];
+
+document.getElementById('hallTitle').textContent=l.title;
+
+document.getElementById('hallBackBtn').textContent='→ الدروس';
+
+let html='<div class="hall-card" style="margin-top:0"><div style="font-size:11px;color:var(--muted)">'+escapeHTML(group.title)+'</div>'+
+'<h3 style="font-size:17px;line-height:1.8;margin:4px 0">'+escapeHTML(l.title)+'</h3>'+
+'<div class="hall-meta">الصفحات '+l.startPage+'–'+l.endPage+' • '+l.questions.length+' تدريب • <span class="hall-chip chip-'+status+'">'+chipTxt+'</span></div></div>';
+
+html+='<div class="hall-steps">'+
+'<div class="hall-step on">📌 نبذة الدرس</div>'+
+'<div class="hall-step on">📝 تدريبات الكتاب</div>'+
+'<div class="hall-step">🎓 الشرح التفاعلي<br><small>قريباً</small></div>'+
+'<div class="hall-step">💬 المعلم الذكي<br><small>قريباً</small></div>'+
+'</div>';
+
+html+='<div class="hall-card"><h4>📌 نبذة الدرس</h4>';
+
+if(l.rules.length||l.examples.length){
+
+if(l.rules.length){
+
+html+='<div><strong>القواعد والأفكار:</strong><ul style="padding-inline-start:18px;margin:4px 0">'+l.rules.slice(0,10).map(r=>'<li>'+escapeHTML(r)+'</li>').join('')+'</ul></div>';
+
+}
+
+if(l.examples.length){
+
+html+='<div><strong>الأمثلة والشواهد:</strong><ul style="padding-inline-start:18px;margin:4px 0">'+l.examples.slice(0,10).map(r=>'<li>'+escapeHTML(r)+'</li>').join('')+'</ul></div>';
+
+}
+
+}else{
+
+html+='<p style="color:var(--muted)">لم تُستخرج قواعد أو أمثلة لهذا الدرس في التحليل. افتح صفحاته من الكتاب للاطلاع عليه.</p>';
+
+}
+
+html+='</div>';
+
+html+='<div class="hall-card"><h4>📝 تدريبات الدرس ('+l.questions.length+')</h4>';
+
+if(l.questions.length){
+
+l.questions.slice(0,12).forEach(q=>{
+
+html+='<div class="hall-q"><span class="q-num">'+escapeHTML(q.num)+'</span>'+escapeHTML(String(q.text||'').slice(0,170))+
+' <small style="color:var(--muted)">— صفحة '+q.page+'</small></div>';
+
+});
+
+if(l.questions.length>12){
+
+html+='<p style="color:var(--muted);margin-top:6px">و'+(l.questions.length-12)+' تدريباً آخر في الكتاب.</p>';
+
+}
+
+}else{
+
+html+='<p style="color:var(--muted)">لم تُرصد تدريبات داخل هذا الدرس.</p>';
+
+}
+
+html+='</div>';
+
+html+='<div class="hall-actions">'+
+'<button class="primary-btn" onclick="hallOpenBookPage('+l.startPage+')">📖 افتح الدرس في الكتاب</button>'+
+'<button class="primary-btn gold-btn" onclick="hallToggleDone()">'+(status==='done'?'↩ إعادة فتح الدرس':'✅ أتممت الدرس')+'</button>'+
+'</div>';
+
+html+='<div class="hall-nav">'+
+(hallCurrentIdx>0?'<button class="secondary-btn" onclick="openHallLesson('+(hallCurrentIdx-1)+')">→ الدرس السابق</button>':'')+
+(hallCurrentIdx<hallModel.flat.length-1?'<button class="secondary-btn" onclick="openHallLesson('+(hallCurrentIdx+1)+')">الدرس التالي ←</button>':'')+
+'</div>';
+
+const body=document.getElementById('hallBody');
+
+body.innerHTML=html;
+
+body.scrollTop=0;
+
+}
+
+function hallToggleDone(){
+
+const l=hallModel&&hallModel.flat[hallCurrentIdx];
+
+if(!l) return;
+
+if(hallStatus(l.key)==='done'){
+
+hallProg[l.key]={status:'started',openedAt:(hallProg[l.key]&&hallProg[l.key].openedAt)||new Date().toISOString()};
+
+showToast('أُعيد فتح الدرس');
+
+}else{
+
+hallProg[l.key]={status:'done',openedAt:(hallProg[l.key]&&hallProg[l.key].openedAt)||new Date().toISOString(),completedAt:new Date().toISOString()};
+
+showToast('أحسنت! تم إتمام الدرس ✓');
+
+}
+
+hallSaveProgress();
+
+renderHallLesson();
+
+}
+
+function hallOpenBookPage(page){
+
+const id=hallBookId;
+
+if(!id) return;
+
+openBook(id).then(()=>{
+
+if(!currentPDF) return;
+
+currentPage=Math.max(1,Math.min(page,currentPDF.numPages));
+
+fitMode='width';
+
+renderPDFPage();
+
+});
 
 }
 
