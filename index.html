@@ -681,6 +681,21 @@ padding:13px;
 .hall-q{padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px;line-height:1.9}
 .hall-q:last-child{border-bottom:none}
 
+.ai-box-blue { background:#eff6ff; border-right:4px solid #2563eb; padding:10px 12px; border-radius:8px; margin:8px 0; color:#1e3a8a; }
+.hall-cta{background:linear-gradient(120deg,#fff7e0,#fff);border:1px solid #f1d58a;border-radius:14px;padding:14px;margin:12px 0;text-align:center}
+.hall-cta p{font-size:12px;color:#7a5a10;line-height:1.9;margin-bottom:10px}
+.hall-cta .primary-btn{width:100%;padding:14px;font-size:14px}
+.hall-expl h4{font-size:14px;margin:14px 0 6px}
+.hall-expl .ai-box-green,.hall-expl .ai-box-purple,.hall-expl .ai-box-gold,.hall-expl .ai-box-orange,.hall-expl .ai-box-blue{font-size:13px;line-height:1.95}
+.hall-ext{border:1px dashed #94a3b8;background:#f8fafc;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:12px;line-height:1.9;color:#475569}
+.hall-tag{display:inline-block;font-size:10px;padding:1px 8px;border-radius:20px;margin-inline-start:6px;font-weight:700}
+.tag-book{background:#dcf7ec;color:#0b7a55}
+.tag-ext{background:#eef1f8;color:#55607a}
+.hall-check{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff;font-size:13px;line-height:1.9}
+.hall-check details{margin-top:6px}
+.hall-check summary{cursor:pointer;color:#263c80;font-weight:700;font-size:12px}
+.hall-expl-foot{font-size:11px;color:var(--muted);margin:12px 0;text-align:center}
+
 /* الأقسام */
 
 .page-section {
@@ -3716,7 +3731,9 @@ return (hallProg[key]&&hallProg[key].status)||'new';
 
 function hallPercent(key){
 const s=hallStatus(key);
-return s==='done'?100:(s==='started'?40:0);
+if(s==='done') return 100;
+if(s==='started') return (hallProg[key]&&hallProg[key].explained)?60:40;
+return 0;
 }
 
 /* تحويل هيكل التحليل إلى مسار تعلم: تجميع الوحدات المتفرقة وإخفاء صفحات الغلاف والفهرس */
@@ -4040,9 +4057,11 @@ let html='<div class="hall-card" style="margin-top:0"><div style="font-size:11px
 html+='<div class="hall-steps">'+
 '<div class="hall-step on">📌 نبذة الدرس</div>'+
 '<div class="hall-step on">📝 تدريبات الكتاب</div>'+
-'<div class="hall-step">🎓 الشرح التفاعلي<br><small>قريباً</small></div>'+
+'<div class="hall-step on">🎓 الشرح التفاعلي</div>'+
 '<div class="hall-step">💬 المعلم الذكي<br><small>قريباً</small></div>'+
 '</div>';
+
+html+='<div id="hallExplain"></div>';
 
 html+='<div class="hall-card"><h4>📌 نبذة الدرس</h4>';
 
@@ -4109,6 +4128,171 @@ body.innerHTML=html;
 
 body.scrollTop=0;
 
+hallRenderExplainArea();
+
+}
+
+/* ===== الشرح التفاعلي للدرس (المرحلة الثانية - الخطوة 2) ===== */
+
+function hallExplKey(l){
+return 'almuallim_expl_'+hallBookId+'_'+l.key;
+}
+
+function hallLoadCachedExplanation(l){
+try{
+const raw=localStorage.getItem(hallExplKey(l));
+return raw?JSON.parse(raw):null;
+}catch(e){return null;}
+}
+
+function hallSaveExplanation(bookId,l,data){
+try{
+localStorage.setItem('almuallim_expl_'+bookId+'_'+l.key,JSON.stringify({savedAt:new Date().toISOString(),data}));
+}catch(e){}
+}
+
+/* نص صفحات الدرس من التحليل المحفوظ (نص مقروء وليس صورة) */
+function hallLessonContext(book,l){
+const pages=(book.analysis&&book.analysis.pages)||[];
+return pages
+.filter(p=>p.hasText&&p.text&&p.page>=l.startPage&&p.page<=l.endPage)
+.map(p=>'[صفحة '+p.page+']\n'+p.text)
+.join('\n\n')
+.slice(0,9000);
+}
+
+function hallRenderExplainArea(){
+const area=document.getElementById('hallExplain');
+const l=hallModel&&hallModel.flat[hallCurrentIdx];
+if(!area||!l) return;
+const cached=hallLoadCachedExplanation(l);
+if(cached&&cached.data){
+area.innerHTML=hallExplanationHTML(cached.data,l,cached.savedAt);
+return;
+}
+area.innerHTML='<div class="hall-cta"><p>سيقرأ المعلم الذكي صفحات هذا الدرس من كتابك ثم يشرحه لك خطوة بخطوة: تمهيد، فالقواعد، فالأمثلة، فالأخطاء الشائعة، فأسئلة للتأكد من فهمك.</p>'+
+'<button class="primary-btn gold-btn" onclick="hallStartExplain(false)">🎓 ابدأ الشرح التفاعلي</button></div>';
+}
+
+async function hallStartExplain(force){
+const l=hallModel&&hallModel.flat[hallCurrentIdx];
+const book=books.find(b=>b.id===hallBookId);
+const area=document.getElementById('hallExplain');
+if(!l||!book||!area) return;
+const bookId=hallBookId,myIdx=hallCurrentIdx;
+const baseUrl=getAIProxyUrl();
+if(!baseUrl){
+area.innerHTML='<div class="ai-box-orange">اربط الخادم الذكي أولاً من إعدادات الخادم ثم أعد المحاولة.</div>';
+return;
+}
+const ctx=hallLessonContext(book,l);
+if(!ctx){
+area.innerHTML='<div class="ai-box-orange">لا يوجد نص مقروء لصفحات هذا الدرس في التحليل المحفوظ. أعد تحليل الكتاب أولاً.</div>';
+return;
+}
+area.innerHTML='<div class="hall-cta"><p>⏳ جارٍ إعداد الشرح من محتوى الكتاب... قد يستغرق 10 إلى 30 ثانية.</p></div>';
+try{
+const group=hallModel.groups[l.gi];
+const res=await fetchWithRetry(baseUrl+'/api/explain-lesson',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+bookName:book.name,
+subject:book.subject||'',
+specialty:book.specialty||'',
+grade:book.grade||'',
+unit:group?group.title:'',
+lesson:l.title,
+lessonPages:[l.startPage,l.endPage],
+rules:l.rules,
+examples:l.examples,
+questions:l.questions.slice(0,10).map(q=>String(q.text||'').slice(0,200)),
+lessonContext:ctx
+})
+},3);
+const data=await res.json();
+if(data&&data.error) throw new Error(data.error);
+hallSaveExplanation(bookId,l,data);
+if(hallBookId===bookId){
+const cur=hallProg[l.key]||{status:'started'};
+cur.explained=true;
+if(!cur.status||cur.status==='new') cur.status='started';
+hallProg[l.key]=cur;
+hallSaveProgress();
+}
+if(hallBookId===bookId&&hallCurrentIdx===myIdx){
+hallRenderExplainArea();
+}
+}catch(err){
+console.error(err);
+if(hallBookId===bookId&&hallCurrentIdx===myIdx){
+area.innerHTML='<div class="ai-box-orange">تعذر إعداد الشرح ('+escapeHTML(err.message||'خطأ')+').</div>'+
+'<div class="hall-cta"><button class="primary-btn" onclick="hallStartExplain(false)">🔄 إعادة المحاولة</button></div>';
+}
+}
+}
+
+function hallRegenerateExplain(){
+const l=hallModel&&hallModel.flat[hallCurrentIdx];
+if(!l) return;
+if(!confirm('سيُعاد توليد الشرح وسيحل محل الحالي. هل تريد المتابعة؟')) return;
+try{localStorage.removeItem(hallExplKey(l));}catch(e){}
+hallStartExplain(true);
+}
+
+function hallExplanationHTML(d,l,savedAt){
+const esc=escapeHTML;
+const txt=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.text||x.explanation||x.rule||''):String(x||''));
+let h='<div class="hall-expl">';
+if(d.warning) h+='<div class="ai-box-orange">⚠️ '+esc(d.warning)+'</div>';
+if(d.intro) h+='<h4>👋 تمهيد</h4><div class="ai-box-blue">'+esc(d.intro)+'</div>';
+if(d.concepts&&d.concepts.length){
+h+='<h4>🧩 المفاهيم الأساسية</h4>';
+d.concepts.forEach(c=>{
+const title=(c&&c.title)||'';
+h+='<div class="ai-box-purple">'+(title?'<strong>'+esc(title)+':</strong> ':'')+esc(txt(c))+'</div>';
+});
+}
+if(d.rules&&d.rules.length){
+h+='<h4>📘 القواعد</h4>';
+d.rules.forEach(r=>{
+const fromBook=!(r&&r.fromBook===false);
+h+='<div class="ai-box-green"><strong>'+esc((r&&r.rule)||txt(r))+'</strong>'+
+'<span class="hall-tag '+(fromBook?'tag-book':'tag-ext')+'">'+(fromBook?'من الكتاب':'توضيح خارجي')+'</span>'+
+((r&&r.explanation)?'<div>'+esc(r.explanation)+'</div>':'')+'</div>';
+});
+}
+if(d.examples&&d.examples.length){
+h+='<h4>📝 أمثلة وتحليلها</h4>';
+d.examples.forEach(e=>{
+const fromBook=!(e&&e.fromBook===false);
+h+='<div class="ai-box-gold"><strong>'+esc((e&&e.text)||txt(e))+'</strong>'+
+'<span class="hall-tag '+(fromBook?'tag-book':'tag-ext')+'">'+(fromBook?'من الكتاب':'مثال إضافي')+'</span>'+
+((e&&e.analysis)?'<div>'+esc(e.analysis)+'</div>':'')+'</div>';
+});
+}
+if(d.commonMistakes&&d.commonMistakes.length){
+h+='<h4>⚠️ أخطاء شائعة</h4>';
+d.commonMistakes.forEach(m=>{h+='<div class="ai-box-orange">'+esc(txt(m))+'</div>';});
+}
+if(d.summary) h+='<h4>✅ خلاصة الدرس</h4><div class="ai-box-green">'+esc(d.summary)+'</div>';
+if(d.outsideBook&&d.outsideBook.length){
+h+='<h4>ℹ️ معلومات توضيحية من خارج الكتاب</h4>';
+d.outsideBook.forEach(o=>{h+='<div class="hall-ext">'+esc(txt(o))+'</div>';});
+}
+if(d.checkQuestions&&d.checkQuestions.length){
+h+='<h4>🎯 تأكد من فهمك</h4>';
+d.checkQuestions.forEach((q,i)=>{
+h+='<div class="hall-check"><strong>'+(i+1)+'. '+esc((q&&q.question)||txt(q))+'</strong>'+
+((q&&q.hint)?'<details><summary>💡 تلميح</summary>'+esc(q.hint)+'</details>':'')+
+((q&&q.answer)?'<details><summary>عرض الإجابة</summary>'+esc(q.answer)+'</details>':'')+'</div>';
+});
+}
+const when=savedAt?new Date(savedAt).toLocaleDateString('ar'):'';
+h+='<div class="hall-expl-foot">أُعد هذا الشرح اعتماداً على صفحات '+l.startPage+'–'+l.endPage+' من الكتاب'+(when?' • '+esc(when):'')+'</div>';
+h+='<div class="hall-actions"><button class="secondary-btn" onclick="hallRegenerateExplain()">🔄 إعادة توليد الشرح</button></div>';
+h+='</div>';
+return h;
 }
 
 function hallToggleDone(){
