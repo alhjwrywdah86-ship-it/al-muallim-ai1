@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <meta name="theme-color" content="#17264f">
 <meta name="author" content="الأستاذ وضاح أحمد حسن الزليل">
 <!-- حقوق الملكية: إعداد وتصميم الأستاذ وضاح أحمد حسن الزليل -->
@@ -695,6 +695,29 @@ padding:13px;
 .hall-check details{margin-top:6px}
 .hall-check summary{cursor:pointer;color:#263c80;font-weight:700;font-size:12px}
 .hall-expl-foot{font-size:11px;color:var(--muted);margin:12px 0;text-align:center}
+
+.hall-body.tutor-mode{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.tutor-top{padding:10px 14px;background:#fff;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:#263c80;flex-shrink:0}
+.tutor-chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.tb{max-width:90%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+.tb-t{align-self:flex-start;background:#eef2ff;color:#1e2a5a;border-top-right-radius:4px}
+.tb-s{align-self:flex-end;background:#263c80;color:#fff;border-top-left-radius:4px}
+.tb-q{background:#fff;border:1px solid #9db2f5;font-weight:700}
+.tb-ok{background:#ecfdf5;color:#065f46}
+.tb-hint{background:#fffbeb;color:#78350f}
+.tb-reveal{background:#fff7ed;color:#7c2d12}
+.tb-explain{background:#f5f3ff;color:#4c1d95}
+.tb-sys{background:#f1f5f9;color:#475569;font-size:12px}
+.tb-summary{background:#fff;border:2px solid #e6ad35;color:#1e2a5a;font-weight:700}
+.tutor-bar{border-top:1px solid var(--border);background:#fff;padding:10px 12px;flex-shrink:0}
+.tutor-actions{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tutor-actions button{flex:1;min-width:110px;font-size:12px;padding:10px}
+.tutor-input{display:flex;gap:8px;align-items:flex-end}
+.tutor-input textarea{flex:1;border:1px solid var(--border);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;resize:none;outline:none;min-height:46px;max-height:120px}
+.tutor-input textarea:focus{border-color:var(--secondary)}
+.tutor-input button{padding:13px 18px}
+.hall-qpage{border:1px solid var(--border);background:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
+.hall-pagetext{white-space:pre-wrap;font-size:12px;line-height:2;border-top:1px dashed var(--border);margin-top:8px;padding-top:8px}
 
 /* الأقسام */
 
@@ -3708,6 +3731,13 @@ if(mainBtn) mainBtn.disabled=false;
 
 /* ===== قاعة الدروس الذكية (المرحلة الثانية - الخطوة 1) ===== */
 
+/* تصحيح علامة الصح (√) التي قد تُقرأ رقماً (3) في أسئلة صح وخطأ */
+function fixMarks(t){
+let s=String(t||'');
+if(/(صح|خطأ|خطا|علامة|√|×|✓)/.test(s)) s=s.replace(/\(\s*3\s*\)/g,'(√)');
+return s;
+}
+
 const HALL_PROGRESS_PREFIX='almuallim_progress_';
 
 let hallBookId=null,hallModel=null,hallProg={},hallListScroll=0,hallCurrentIdx=null;
@@ -3732,7 +3762,10 @@ return (hallProg[key]&&hallProg[key].status)||'new';
 function hallPercent(key){
 const s=hallStatus(key);
 if(s==='done') return 100;
-if(s==='started') return (hallProg[key]&&hallProg[key].explained)?60:40;
+if(s==='started'){
+const p=hallProg[key]||{};
+return 40+(p.explained?20:0)+(p.tutored?20:0);
+}
 return 0;
 }
 
@@ -3902,6 +3935,12 @@ function closeHall(){
 
 document.getElementById('hall').classList.remove('show');
 
+document.getElementById('hallBody').classList.remove('tutor-mode');
+
+hallTutorOn=false;
+
+tutorToken++;
+
 hallBookId=null;
 
 hallModel=null;
@@ -3911,6 +3950,20 @@ hallCurrentIdx=null;
 }
 
 function hallBack(){
+
+if(hallTutorOn){
+
+hallTutorOn=false;
+
+tutorToken++;
+
+tutorBusy=false;
+
+renderHallLesson();
+
+return;
+
+}
 
 if(hallCurrentIdx!==null){
 
@@ -3952,6 +4005,10 @@ const book=books.find(b=>b.id===hallBookId);
 if(!book||!hallModel) return;
 
 hallCurrentIdx=null;
+
+hallTutorOn=false;
+
+document.getElementById('hallBody').classList.remove('tutor-mode');
 
 document.getElementById('hallTitle').textContent='🎓 قاعة الدروس';
 
@@ -4040,6 +4097,10 @@ const l=hallModel&&hallModel.flat[hallCurrentIdx];
 
 if(!l) return;
 
+hallTutorOn=false;
+
+document.getElementById('hallBody').classList.remove('tutor-mode');
+
 const group=hallModel.groups[l.gi];
 
 const status=hallStatus(l.key);
@@ -4050,7 +4111,7 @@ document.getElementById('hallTitle').textContent=l.title;
 
 document.getElementById('hallBackBtn').textContent='→ الدروس';
 
-let html='<div class="hall-card" style="margin-top:0"><div style="font-size:11px;color:var(--muted)">'+escapeHTML(group.title)+'</div>'+
+let html='<div class="hall-card" style="margin-top:0">'+(normTitle(group.title)!==normTitle(l.title)?'<div style="font-size:11px;color:var(--muted)">'+escapeHTML(group.title)+'</div>':'')+
 '<h3 style="font-size:17px;line-height:1.8;margin:4px 0">'+escapeHTML(l.title)+'</h3>'+
 '<div class="hall-meta">الصفحات '+l.startPage+'–'+l.endPage+' • '+l.questions.length+' تدريب • <span class="hall-chip chip-'+status+'">'+chipTxt+'</span></div></div>';
 
@@ -4058,10 +4119,12 @@ html+='<div class="hall-steps">'+
 '<div class="hall-step on">📌 نبذة الدرس</div>'+
 '<div class="hall-step on">📝 تدريبات الكتاب</div>'+
 '<div class="hall-step on">🎓 الشرح التفاعلي</div>'+
-'<div class="hall-step">💬 المعلم الذكي<br><small>قريباً</small></div>'+
+'<div class="hall-step on">💬 المعلم الذكي</div>'+
 '</div>';
 
 html+='<div id="hallExplain"></div>';
+
+html+='<div id="hallTutorCta"></div>';
 
 html+='<div class="hall-card"><h4>📌 نبذة الدرس</h4>';
 
@@ -4087,30 +4150,30 @@ html+='<p style="color:var(--muted)">لم تُستخرج قواعد أو أمث�
 
 html+='</div>';
 
-html+='<div class="hall-card"><h4>📝 تدريبات الدرس ('+l.questions.length+')</h4>';
+html+='<div class="hall-card"><h4>📝 أسئلة الدرس وتمارينه وتدريباته ('+l.questions.length+')</h4>';
 
 if(l.questions.length){
 
-l.questions.slice(0,12).forEach(q=>{
+l.questions.forEach(q=>{
 
-html+='<div class="hall-q"><span class="q-num">'+escapeHTML(q.num)+'</span>'+escapeHTML(String(q.text||'').slice(0,170))+
-' <small style="color:var(--muted)">— صفحة '+q.page+'</small></div>';
+const subs=Array.isArray(q.subs)?q.subs:(Array.isArray(q.subQuestions)?q.subQuestions:[]);
+
+html+='<div class="hall-q"><span class="q-num">'+escapeHTML(q.num)+'</span>'+escapeHTML(fixMarks(q.text))+
+(q.type?' <span class="q-chip">'+escapeHTML(q.type)+'</span>':'')+
+(subs.length?'<ul class="q-subs">'+subs.map(x=>'<li>'+escapeHTML(fixMarks(x))+'</li>').join('')+'</ul>':'')+
+' <small style="color:var(--muted)">— صفحة '+q.page+'</small> <button class="hall-qpage" onclick="hallOpenBookPage('+q.page+')">📖</button></div>';
 
 });
 
-if(l.questions.length>12){
-
-html+='<p style="color:var(--muted);margin-top:6px">و'+(l.questions.length-12)+' تدريباً آخر في الكتاب.</p>';
-
-}
-
 }else{
 
-html+='<p style="color:var(--muted)">لم تُرصد تدريبات داخل هذا الدرس.</p>';
+html+='<p style="color:var(--muted)">لم تُرصد تدريبات داخل هذا الدرس في التحليل. راجع «النص الكامل» أدناه أو افتح صفحاته من الكتاب.</p>';
 
 }
 
 html+='</div>';
+
+html+=hallPagesTextHTML(l);
 
 html+='<div class="hall-actions">'+
 '<button class="primary-btn" onclick="hallOpenBookPage('+l.startPage+')">📖 افتح الدرس في الكتاب</button>'+
@@ -4130,6 +4193,472 @@ body.scrollTop=0;
 
 hallRenderExplainArea();
 
+hallRenderTutorCta();
+
+}
+
+/* ===== النص الكامل لصفحات الدرس ===== */
+
+function hallPagesTextHTML(l){
+const book=books.find(b=>b.id===hallBookId);
+const pages=(book&&book.analysis&&book.analysis.pages)||[];
+const sel=pages.filter(p=>p.hasText&&p.text&&p.page>=l.startPage&&p.page<=l.endPage);
+if(!sel.length) return '';
+return '<details class="hall-card"><summary style="cursor:pointer;font-weight:800;font-size:14px">📄 النص الكامل لصفحات الدرس ('+sel.length+' صفحة)</summary>'+
+sel.map(p=>'<div class="hall-pagetext"><strong>صفحة '+p.page+'</strong>\n'+escapeHTML(fixMarks(p.text))+'</div>').join('')+
+'</details>';
+}
+
+/* ===== المعلم الذكي الحواري (المرحلة الثانية - الخطوة 3) ===== */
+
+const TUTOR_QUESTIONS=5,TUTOR_MAX_ATTEMPTS=3;
+
+let hallTutorOn=false,tutorSession=null,tutorBusy=false,tutorToken=0;
+
+function tutorCurLesson(){
+return hallModel&&hallModel.flat[hallCurrentIdx];
+}
+
+function tutorKey(l){
+return 'almuallim_tutor_'+hallBookId+'_'+l.key;
+}
+
+function tutorLoad(l){
+try{const r=localStorage.getItem(tutorKey(l));return r?JSON.parse(r):null;}catch(e){return null;}
+}
+
+function tutorSave(l){
+try{localStorage.setItem(tutorKey(l),JSON.stringify(tutorSession));}catch(e){}
+}
+
+function hallRenderTutorCta(){
+const area=document.getElementById('hallTutorCta');
+const l=tutorCurLesson();
+if(!area||!l) return;
+const saved=tutorLoad(l);
+const prog=hallProg[l.key]||{};
+let info='';
+if(prog.tutor){
+info='<p>آخر نتيجة لك مع المعلم: <strong>'+prog.tutor.lastScore+'%</strong> • أفضل نتيجة: '+prog.tutor.best+'% • الجلسات: '+prog.tutor.sessions+
+((prog.tutor.weak&&prog.tutor.weak.length)?'<br>مفاهيم تحتاج مراجعة: '+escapeHTML(prog.tutor.weak.join('، ')):'')+'</p>';
+}
+const resume=saved&&!saved.finished&&saved.plan&&saved.plan.length;
+area.innerHTML='<div class="hall-cta"><p>💬 يحاورك المعلم الذكي في هذا الدرس بخمسة أسئلة متدرجة، ويساعدك بتلميحات بدل كشف الإجابة من أول خطأ.</p>'+info+
+'<button class="primary-btn" onclick="hallOpenTutor()">'+(resume?'▶ تابع الحوار مع المعلم':'💬 ابدأ الحوار مع المعلم الذكي')+'</button></div>';
+}
+
+function hallOpenTutor(){
+const l=tutorCurLesson();
+if(!l) return;
+hallTutorOn=true;
+tutorToken++;
+tutorBusy=false;
+document.getElementById('hallTitle').textContent='💬 المعلم الذكي';
+document.getElementById('hallBackBtn').textContent='→ الدرس';
+const body=document.getElementById('hallBody');
+body.classList.add('tutor-mode');
+body.innerHTML=
+'<div class="tutor-top"><span id="tutorProg">استعداد...</span><div class="hall-bar light"><span id="tutorBarFill" style="width:0%"></span></div></div>'+
+'<div class="tutor-chat" id="tutorChat"></div>'+
+'<div class="tutor-bar"><div class="tutor-actions" id="tutorActions"></div>'+
+'<div class="tutor-input" id="tutorInputRow"><textarea id="tutorInput" rows="2" maxlength="600" placeholder="اكتب إجابتك هنا..." onkeydown="if(event.key===\'Enter\'&&(event.ctrlKey||event.metaKey)){tutorSubmit();}"></textarea>'+
+'<button class="primary-btn" id="tutorSend" onclick="tutorSubmit()">إرسال</button></div></div>';
+const saved=tutorLoad(l);
+if(saved&&!saved.finished&&saved.plan&&saved.plan.length){
+tutorSession=saved;
+tutorResume(l);
+}else{
+tutorBegin(l);
+}
+}
+
+function tutorAppendDom(role,text,kind){
+const chat=document.getElementById('tutorChat');
+if(!chat) return;
+const d=document.createElement('div');
+d.className='tb '+(role==='t'?'tb-t':'tb-s')+(kind?' tb-'+kind:'');
+d.textContent=text;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function tutorAddBubble(role,text,kind){
+tutorSession.chat.push({r:role,text:String(text),k:kind||''});
+tutorAppendDom(role,text,kind);
+}
+
+function tutorRenderChat(){
+const chat=document.getElementById('tutorChat');
+if(!chat) return;
+chat.innerHTML='';
+(tutorSession.chat||[]).forEach(m=>tutorAppendDom(m.r,m.text,m.k));
+}
+
+function tutorTyping(on,msg){
+const chat=document.getElementById('tutorChat');
+if(!chat) return;
+const old=document.getElementById('tutorTyping');
+if(old) old.remove();
+if(!on) return;
+const d=document.createElement('div');
+d.id='tutorTyping';
+d.className='tb tb-t tb-sys';
+d.textContent=msg||'⏳ ...';
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function tutorUpdateProgress(){
+const s=tutorSession;
+const prog=document.getElementById('tutorProg');
+const bar=document.getElementById('tutorBarFill');
+if(!s||!prog||!bar) return;
+const n=Math.min(TUTOR_QUESTIONS,s.results.length+((s.cur&&!s.cur.done)?1:0));
+prog.textContent=s.finished?'اكتملت الجلسة ✓':(n?('السؤال '+n+' من '+TUTOR_QUESTIONS):'استعداد...');
+bar.style.width=Math.round((s.results.length/TUTOR_QUESTIONS)*100)+'%';
+}
+
+function tutorSetControls(mode){
+const acts=document.getElementById('tutorActions');
+const inp=document.getElementById('tutorInput');
+const send=document.getElementById('tutorSend');
+const row=document.getElementById('tutorInputRow');
+if(!acts||!row) return;
+const s=tutorSession;
+if(mode==='answering'){
+row.style.display='flex';inp.disabled=false;send.disabled=false;
+acts.innerHTML='<button class="secondary-btn" onclick="tutorHint()">💡 أحتاج تلميحاً</button><button class="secondary-btn" onclick="tutorDontKnow()">🤷 لا أعرف</button>';
+}else if(mode==='loading'){
+row.style.display='flex';inp.disabled=true;send.disabled=true;acts.innerHTML='';
+}else if(mode==='next'){
+row.style.display='none';
+const last=s&&s.results.length>=TUTOR_QUESTIONS;
+acts.innerHTML='<button class="primary-btn" onclick="tutorNext()">'+(last?'🏁 عرض نتيجتي':'السؤال التالي ▶')+'</button>';
+}else if(mode==='finished'){
+row.style.display='none';
+acts.innerHTML='<button class="primary-btn" onclick="tutorNewSession()">🔁 جلسة جديدة بأسئلة جديدة</button><button class="secondary-btn" onclick="hallBack()">→ العودة للدرس</button>';
+}else if(mode==='retry'){
+row.style.display='none';
+acts.innerHTML='<button class="primary-btn" onclick="tutorNewSession()">🔄 إعادة المحاولة</button><button class="secondary-btn" onclick="hallBack()">→ رجوع</button>';
+}
+}
+
+function tutorNormAr(t){
+return String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g,' ').trim();
+}
+
+/* هل يكشف التلميح الإجابة النموذجية نصاً؟ */
+function tutorHintLeaks(hint,expected){
+const e=tutorNormAr(expected),h=tutorNormAr(hint);
+if(!e||!h) return false;
+return h===e||(' '+h+' ').includes(' '+e+' ');
+}
+
+function tutorNormalizePlan(arr){
+const lv={'سهل':0,'متوسط':1,'متقدم':2};
+const generic=['أعد قراءة السؤال وحدّد المطلوب منه بدقة.','تذكّر القاعدة التي درستها في هذا الدرس وطبّقها خطوة بخطوة.','راجع الأمثلة التي مرت معك في الدرس وقارن بينها وبين السؤال.'];
+const seen=new Set();
+return (Array.isArray(arr)?arr:[]).map((q,i)=>{
+const hints=(Array.isArray(q.hints)?q.hints.map(String).filter(Boolean):[]).filter(h=>!tutorHintLeaks(h,q.expected)).slice(0,3);
+while(hints.length<3) hints.push(generic[hints.length]);
+const level=lv[String(q.level||'').trim()];
+return {
+id:i,
+level:level===undefined?1:level,
+concept:String(q.concept||'').trim(),
+question:String(q.question||'').trim(),
+expected:String(q.expected||'').trim(),
+keyPoints:Array.isArray(q.keyPoints)?q.keyPoints.map(String):[],
+hints,
+explanation:String(q.explanation||'').trim()
+};
+}).filter(q=>{
+if(!q.question||!q.expected||seen.has(q.question)) return false;
+seen.add(q.question);
+return true;
+});
+}
+
+async function tutorBegin(l){
+const book=books.find(b=>b.id===hallBookId);
+const baseUrl=getAIProxyUrl();
+const token=tutorToken;
+tutorSession={v:1,plan:[],chat:[],asked:[],cur:null,level:0,results:[],finished:false,createdAt:new Date().toISOString()};
+tutorRenderChat();
+tutorUpdateProgress();
+if(!baseUrl){
+tutorAddBubble('t','اربط الخادم الذكي أولاً من إعدادات الخادم ثم أعد المحاولة.','reveal');
+tutorSetControls('retry');
+return;
+}
+const ctx=hallLessonContext(book,l);
+if(!ctx){
+tutorAddBubble('t','لا يوجد نص مقروء لصفحات هذا الدرس في التحليل المحفوظ. أعد تحليل الكتاب ثم عد إلى المعلم.','reveal');
+tutorSetControls('retry');
+return;
+}
+tutorAddBubble('t','أهلاً بك! سأحاورك في درس «'+l.title+'» بخمسة أسئلة متدرجة. لن أكشف لك الإجابة عند أول خطأ، بل سأساعدك بتلميحات حتى تصل إليها بنفسك. لحظة، أجهّز الأسئلة من كتابك...','sys');
+tutorSetControls('loading');
+tutorTyping(true,'⏳ جارٍ إعداد الأسئلة... قد يستغرق ذلك نحو 20 ثانية');
+try{
+const res=await fetchWithRetry(baseUrl+'/api/tutor-turn',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+action:'plan',
+bookName:book.name,
+subject:book.subject||'',
+grade:book.grade||'',
+lesson:l.title,
+lessonPages:[l.startPage,l.endPage],
+rules:l.rules,
+examples:l.examples,
+lessonContext:ctx
+})
+},3);
+const data=await res.json();
+if(data&&data.error) throw new Error(data.error);
+const plan=tutorNormalizePlan(data.questions);
+if(plan.length<TUTOR_QUESTIONS) throw new Error('عدد الأسئلة المُعدّة غير كاف');
+if(token!==tutorToken) return;
+tutorTyping(false);
+tutorSession.plan=plan;
+tutorAskNext(l);
+}catch(err){
+console.error(err);
+if(token!==tutorToken) return;
+tutorTyping(false);
+tutorAddBubble('t','تعذر إعداد الأسئلة ('+(err.message||'خطأ')+').','reveal');
+tutorSetControls('retry');
+}
+}
+
+function tutorResume(l){
+const s=tutorSession;
+let restore='';
+const last=s.chat[s.chat.length-1];
+if(last&&last.r==='s'&&s.cur&&!s.cur.done){
+restore=last.text;
+s.chat.pop();
+s.cur.attempt=Math.max(0,s.cur.attempt-1);
+}
+tutorRenderChat();
+tutorUpdateProgress();
+if(s.cur&&!s.cur.done){
+tutorSetControls('answering');
+if(restore) document.getElementById('tutorInput').value=restore;
+}else if(s.cur&&s.cur.done){
+tutorSetControls('next');
+}else{
+tutorAskNext(l);
+}
+}
+
+function tutorPickNext(){
+const s=tutorSession;
+const unused=s.plan.filter(q=>!s.asked.includes(q.id));
+let best=null,bd=9;
+unused.forEach(q=>{
+const d=Math.abs(q.level-s.level);
+if(d<bd){bd=d;best=q;}
+});
+return best;
+}
+
+function tutorAskNext(l){
+const s=tutorSession;
+if(s.results.length>=TUTOR_QUESTIONS){tutorFinish(l);return;}
+const q=tutorPickNext();
+if(!q){tutorFinish(l);return;}
+s.asked.push(q.id);
+s.cur={qid:q.id,attempt:0,hints:0,ladder:0,shown:[],done:false};
+const n=s.results.length+1;
+tutorAddBubble('t','السؤال '+n+' من '+TUTOR_QUESTIONS+' ('+['سهل','متوسط','متقدم'][q.level]+'):\n'+q.question,'q');
+tutorSave(l);
+tutorUpdateProgress();
+tutorSetControls('answering');
+}
+
+function tutorNext(){
+const l=tutorCurLesson();
+if(!l||!tutorSession) return;
+tutorAskNext(l);
+}
+
+function tutorNewSession(){
+const l=tutorCurLesson();
+if(!l) return;
+try{localStorage.removeItem(tutorKey(l));}catch(e){}
+tutorToken++;
+tutorBusy=false;
+tutorBegin(l);
+}
+
+function tutorHint(){
+const s=tutorSession,l=tutorCurLesson();
+if(!s||!s.cur||s.cur.done||tutorBusy) return;
+const q=s.plan.find(x=>x.id===s.cur.qid);
+const h=q.hints[s.cur.ladder||0];
+if(!h){showToast('لا توجد تلميحات إضافية، جرّب الإجابة بما لديك');return;}
+s.cur.ladder=(s.cur.ladder||0)+1;
+s.cur.hints++;
+s.cur.shown.push(h);
+tutorAddBubble('t','💡 تلميح '+s.cur.ladder+':\n'+h,'hint');
+tutorSave(l);
+}
+
+function tutorDontKnow(){
+const s=tutorSession,l=tutorCurLesson();
+if(!s||!s.cur||s.cur.done||tutorBusy) return;
+const q=s.plan.find(x=>x.id===s.cur.qid);
+tutorAddBubble('s','لا أعرف','a');
+s.cur.attempt++;
+if(s.cur.attempt>=TUTOR_MAX_ATTEMPTS){
+tutorReveal(l,q);
+return;
+}
+const h=q.hints[s.cur.ladder||0];
+if(h){
+s.cur.ladder=(s.cur.ladder||0)+1;
+s.cur.hints++;
+s.cur.shown.push(h);
+tutorAddBubble('t','لا بأس، فلنفكر معاً.\n💡 '+h,'hint');
+}else{
+tutorAddBubble('t','لا بأس، أعد قراءة قاعدة الدرس وحاول مرة أخرى.','hint');
+}
+tutorSave(l);
+}
+
+function tutorReveal(l,q){
+tutorAddBubble('t','لا بأس، هذا السؤال يحتاج إلى مراجعة. الإجابة النموذجية:\n'+q.expected+(q.explanation?'\n\n📘 '+q.explanation:''),'reveal');
+tutorFinishQuestion(l,q,'revealed');
+}
+
+function tutorFinishQuestion(l,q,outcome){
+const s=tutorSession;
+s.cur.done=true;
+s.results.push({qid:q.id,concept:q.concept,level:q.level,outcome,attempts:s.cur.attempt});
+if(outcome==='first') s.level=Math.min(2,s.level+1);
+else if(outcome==='revealed') s.level=Math.max(0,s.level-1);
+tutorSave(l);
+tutorUpdateProgress();
+tutorSetControls('next');
+}
+
+async function tutorSubmit(){
+if(tutorBusy) return;
+const s=tutorSession,l=tutorCurLesson();
+if(!s||!l||!s.cur||s.cur.done) return;
+const inp=document.getElementById('tutorInput');
+const ans=(inp.value||'').trim();
+if(!ans){showToast('اكتب إجابتك أولاً');return;}
+const book=books.find(b=>b.id===hallBookId);
+const baseUrl=getAIProxyUrl();
+if(!baseUrl){showToast('اربط الخادم الذكي أولاً');return;}
+const q=s.plan.find(x=>x.id===s.cur.qid);
+const token=tutorToken;
+inp.value='';
+tutorAddBubble('s',ans,'a');
+s.cur.attempt++;
+tutorBusy=true;
+tutorSetControls('loading');
+tutorTyping(true,'⏳ المعلم يراجع إجابتك...');
+tutorSave(l);
+try{
+const res=await fetchWithRetry(baseUrl+'/api/tutor-turn',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+action:'evaluate',
+bookName:book.name,
+subject:book.subject||'',
+grade:book.grade||'',
+lesson:l.title,
+question:q.question,
+expected:q.expected,
+keyPoints:q.keyPoints,
+hintsGiven:s.cur.shown,
+attempt:s.cur.attempt,
+studentAnswer:ans,
+lessonContext:hallLessonContext(book,l).slice(0,4500)
+})
+},3);
+const d=await res.json();
+if(d&&d.error) throw new Error(d.error);
+if(token!==tutorToken) return;
+tutorTyping(false);
+tutorBusy=false;
+tutorHandleVerdict(l,q,d);
+}catch(err){
+console.error(err);
+if(token!==tutorToken) return;
+tutorTyping(false);
+tutorBusy=false;
+s.chat.pop();
+s.cur.attempt=Math.max(0,s.cur.attempt-1);
+tutorRenderChat();
+inp.value=ans;
+tutorAddBubble('t','تعذر تقييم إجابتك ('+(err.message||'خطأ')+'). أعد الإرسال بعد قليل.','reveal');
+tutorSave(l);
+tutorSetControls('answering');
+}
+}
+
+function tutorHandleVerdict(l,q,d){
+const s=tutorSession;
+const v=['correct','partial','wrong'].includes(d.verdict)?d.verdict:'wrong';
+if(v==='correct'){
+tutorAddBubble('t','✅ '+(d.feedback||'أحسنت! إجابة صحيحة.'),'ok');
+const ex=d.explanation||q.explanation;
+if(ex) tutorAddBubble('t','📘 '+ex,'explain');
+tutorFinishQuestion(l,q,(s.cur.attempt===1&&s.cur.hints===0)?'first':'hint');
+return;
+}
+if(s.cur.attempt>=TUTOR_MAX_ATTEMPTS){
+if(d.feedback) tutorAddBubble('t',d.feedback,'reveal');
+tutorReveal(l,q);
+return;
+}
+tutorAddBubble('t',(v==='partial'?'👍 أنت قريب من الصواب. ':'')+(d.feedback||'راجع إجابتك مرة أخرى.'),'hint');
+let hint=d.hint;
+if(!hint||tutorHintLeaks(hint,q.expected)){
+hint=q.hints[s.cur.ladder||0];
+if(hint) s.cur.ladder=(s.cur.ladder||0)+1;
+}
+if(hint){
+s.cur.hints++;
+s.cur.shown.push(hint);
+tutorAddBubble('t','💡 '+hint,'hint');
+}
+tutorSave(l);
+tutorSetControls('answering');
+}
+
+function tutorFinish(l){
+const s=tutorSession;
+const pts={first:2,hint:1,revealed:0};
+const total=s.results.reduce((a,r)=>a+pts[r.outcome],0);
+const pct=Math.round(total/(2*TUTOR_QUESTIONS)*100);
+const verdict=pct>=85?'ممتاز! تتقن هذا الدرس.':(pct>=60?'جيد. تحتاج إلى مراجعة بسيطة.':'تحتاج إلى مراجعة الدرس ثم إعادة المحاولة.');
+const uniq=a=>Array.from(new Set(a.filter(Boolean)));
+const weak=uniq(s.results.filter(r=>r.outcome==='revealed').map(r=>r.concept));
+const first=s.results.filter(r=>r.outcome==='first').length;
+const hinted=s.results.filter(r=>r.outcome==='hint').length;
+const shown=s.results.filter(r=>r.outcome==='revealed').length;
+let msg='🏁 انتهت الجلسة\nنتيجتك: '+pct+'%\n'+verdict+'\n\n• أجبت دون مساعدة: '+first+'\n• أجبت بعد تلميح: '+hinted+'\n• احتجت إلى كشف الإجابة: '+shown;
+if(weak.length) msg+='\n\n📌 مفاهيم تحتاج مراجعة: '+weak.join('، ');
+s.finished=true;
+tutorAddBubble('t',msg,'summary');
+tutorSave(l);
+const prog=hallProg[l.key]||{status:'started'};
+if(!prog.status||prog.status==='new') prog.status='started';
+const prev=prog.tutor||{};
+prog.tutored=true;
+prog.tutor={lastScore:pct,best:Math.max(prev.best||0,pct),sessions:(prev.sessions||0)+1,weak,lastAt:new Date().toISOString()};
+hallProg[l.key]=prog;
+hallSaveProgress();
+tutorUpdateProgress();
+tutorSetControls('finished');
 }
 
 /* ===== الشرح التفاعلي للدرس (المرحلة الثانية - الخطوة 2) ===== */
@@ -4156,7 +4685,7 @@ function hallLessonContext(book,l){
 const pages=(book.analysis&&book.analysis.pages)||[];
 return pages
 .filter(p=>p.hasText&&p.text&&p.page>=l.startPage&&p.page<=l.endPage)
-.map(p=>'[صفحة '+p.page+']\n'+p.text)
+.map(p=>'[صفحة '+p.page+']\n'+fixMarks(p.text))
 .join('\n\n')
 .slice(0,9000);
 }
