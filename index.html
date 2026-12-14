@@ -4321,6 +4321,8 @@ let html='<div class="ex-card"><span class="q-num">'+escapeHTML(q.num)+'</span>'
 (q.type?' <span class="q-chip">'+escapeHTML(q.type)+'</span>':'')+
 ((subs.length&&!tf)?'<ul class="q-subs">'+subs.map(x=>'<li>'+escapeHTML(fixMarks(x))+'</li>').join('')+'</ul>':'')+
 '<div style="margin-top:6px"><small style="color:var(--muted)">صفحة '+q.page+'</small> <button class="hall-qpage" onclick="hallOpenBookPage('+q.page+')">📖 افتح الصفحة</button></div></div>';
+html+=hallExSourceHTML(l,q,subs);
+
 if(prev) html+='<p style="font-size:12px;color:var(--muted)">محاولاتك السابقة: '+prev.attempts+' • أفضل نتيجة: '+(prev.best||0)+'%</p>';
 if(tf){
 html+='<div class="ex-card"><strong>حدّد √ أو × لكل عبارة:</strong>'+subs.map((x,i)=>
@@ -4339,6 +4341,18 @@ const body=document.getElementById('hallBody');
 body.innerHTML=html;
 body.scrollTop=0;
 if(tf) hallExTF=subs.map(()=>'');
+}
+
+/* نص صفحة السؤال: فيه المعطيات (آيات، جمل، كلمات) التي يعمل عليها الطالب وقد لا تظهر في نص السؤال المستخرج */
+function hallExSourceHTML(l,q,subs){
+const book=books.find(b=>b.id===hallBookId);
+const pages=(book&&book.analysis&&book.analysis.pages)||[];
+const pg=pages.find(p=>p.page===q.page&&p.hasText&&p.text);
+if(!pg) return '';
+const t=String(q.text||'').trim();
+const incomplete=/(فيما يأتي|فيما يلي|الآتية|الآتي|الآتيتين|السابقة|السابق)\s*[.:؟]?\s*$/.test(t)||(t.length<90&&!subs.length);
+return '<details class="ex-card"'+(incomplete?' open':'')+'><summary style="cursor:pointer;font-weight:800;font-size:13px">📄 نص صفحة السؤال ('+q.page+') — فيه المعطيات التي تعمل عليها</summary>'+
+'<div class="hall-pagetext">'+escapeHTML(fixMarks(pg.text))+'</div></details>';
 }
 
 function hallExSetTF(i,mark){
