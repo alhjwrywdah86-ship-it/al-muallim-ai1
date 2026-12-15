@@ -1389,6 +1389,66 @@ body{background:var(--bg);color:var(--text)}
   .stat:hover,.gc-card:hover,.hall-card:hover,.hall-lesson:hover{box-shadow:0 8px 20px rgba(23,38,79,.12)}
 }
 
+
+/* تحسين وضوح البطاقة الزرقاء */
+.welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 24px !important;
+    border-radius: 20px;
+    color: #ffffff !important;
+}
+
+.welcome p {
+    color: #ffffff !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    line-height: 2 !important;
+    text-align: center;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    letter-spacing: 0.2px;
+}
+
+.welcome h1,
+.welcome h2,
+.welcome h3 {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+/* الصورة الشخصية للمدرس - حجم صغير ومتناسق مع الشريط العلوي */
+.profile {
+    padding: 6px 12px !important;
+    gap: 10px !important;
+    align-items: center !important;
+}
+
+.profile-icon {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex-shrink: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    border: 2px solid #D4AF37 !important;
+    background: #111827 !important;
+    box-shadow: 0 2px 8px rgba(212,175,55,0.35) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.teacher-profile-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    border-radius: 50% !important;
+    display: block !important;
+}
 </style>
 </head>
 <body>
@@ -1465,7 +1525,13 @@ AL-MUALLIM AI<br>
 </div>
 
 <div class="profile">
-<div class="profile-icon">👨‍🏫</div>
+<div class="profile-icon">
+    <img
+        src="waddah-profile.jpg"
+        alt="وضاح الزليل"
+        class="teacher-profile-image"
+    >
+</div>
 <span>المعلم</span>
 </div>
 
