@@ -1149,6 +1149,101 @@ grid-template-columns:1fr;
 .gc-leaderboard th,.gc-leaderboard td{padding:10px;border-bottom:1px solid var(--border);text-align:right}
 .gc-leaderboard th{background:#f4f6fb;color:var(--primary);font-weight:800}
 
+
+
+/* Smart quizzes */
+.qz-cfg{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.qz-cfg label{flex:1;font-size:12px;text-align:right;min-width:120px}
+.qz-cfg select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);font-family:inherit;background:#fff;margin-top:4px;font-size:13px}
+.qz-choice{display:block;width:100%;text-align:right;padding:13px;border-radius:12px;border:1px solid var(--border);background:#fff;font-size:14px;line-height:1.8;margin:8px 0}
+.qz-choice.sel{border-color:#263c80;background:#eef2ff;font-weight:700}
+.qz-tf{display:flex;gap:10px;margin:10px 0}
+.qz-tf button{flex:1;padding:16px;border-radius:12px;border:1px solid var(--border);background:#fff;font-size:16px;font-weight:800}
+.qz-tf button.sel-ok{background:#16a779;color:#fff;border-color:#16a779}
+.qz-tf button.sel-no{background:#e74c3c;color:#fff;border-color:#e74c3c}
+.qz-fill{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;font-family:inherit;font-size:15px;outline:none;margin-top:8px}
+.qz-fill:focus{border-color:var(--secondary)}
+.qz-review-ok{border-right:4px solid #16a779}
+.qz-review-no{border-right:4px solid #e74c3c}
+
+
+
+/* ===== تحسين بطاقات الكتب: هوية ذهبية وزرقاء وحركة هادئة ===== */
+.book-card .book-cover {
+  position: relative;
+  overflow: hidden;
+  min-height: 118px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255,226,145,.30), transparent 34%),
+    linear-gradient(135deg, #17264f 0%, #263c80 52%, #536bc0 100%);
+  border: 2px solid rgba(230,173,53,.72);
+  box-shadow: inset 0 1px 14px rgba(255,255,255,.13), 0 5px 14px rgba(23,38,79,.14);
+  display: grid;
+  place-items: center;
+}
+.book-card .book-cover::before,
+.book-card .book-cover::after {
+  content: "";
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border: 1px solid rgba(255,220,130,.22);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.book-card .book-cover::before { transform: scale(1.35); }
+.book-card .book-cover::after { transform: scale(1.7); border-style: dashed; }
+.book-art {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-size: clamp(48px, 8vw, 66px);
+  line-height: 1;
+  filter: drop-shadow(0 7px 5px rgba(0,0,0,.35));
+  transform-origin: 50% 75%;
+  animation: muallimBookFloat 3.2s ease-in-out infinite, muallimBookTilt 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes muallimBookFloat {
+  0%,100% { transform: translateY(2px) scale(1); }
+  50% { transform: translateY(-7px) scale(1.055); }
+}
+@keyframes muallimBookTilt {
+  0%,100% { rotate: -2deg; }
+  50% { rotate: 2deg; }
+}
+.book-card > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 7px 0;
+  padding: 6px 9px;
+  border: 1px solid #29447f;
+  border-right: 4px solid #e6ad35;
+  border-radius: 9px;
+  background: linear-gradient(105deg, #fff9e8, #fff0c8);
+  color: #17264f !important;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+  opacity: 1;
+  text-shadow: none;
+}
+.book-card h3 {
+  color: #17264f;
+  font-weight: 900;
+  line-height: 1.8;
+}
+@media (max-width: 520px) {
+  .book-card .book-cover { min-height: 100px; }
+  .book-art { font-size: 48px; }
+  .book-card > p { font-size: 11px; padding: 6px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-art { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -2014,7 +2109,7 @@ return `
 
 <div class="book-card">
 
-<div class="book-cover">📖</div>
+<div class="book-cover"><span class="book-art" aria-label="كتاب مفتوح">📖</span></div>
 
 <h3>${escapeHTML(b.name)}</h3>
 
@@ -2076,7 +2171,7 @@ books.slice(-3).reverse().map(b=>`
 
 <div class="book-card">
 
-<div class="book-cover">📘</div>
+<div class="book-cover"><span class="book-art" aria-label="كتاب مفتوح">📖</span></div>
 
 <h3>${escapeHTML(b.name)}</h3>
 
@@ -3964,6 +4059,7 @@ return s;
 const HALL_PROGRESS_PREFIX='almuallim_progress_';
 
 let hallBookId=null,hallModel=null,hallProg={},hallListScroll=0,hallCurrentIdx=null;
+let hallQzOn=false,hallQz=null,hallQzBusy=false,hallQzToken=0;
 
 function hallLoadProgress(bookId){
 try{return JSON.parse(localStorage.getItem(HALL_PROGRESS_PREFIX+bookId)||'{}')||{};}catch(e){return {};}
@@ -4174,6 +4270,8 @@ hallTutorOn=false;
 
 hallExOn=false;
 
+hallQzOn=false;
+
 tutorToken++;
 
 hallBookId=null;
@@ -4193,6 +4291,18 @@ hallTutorOn=false;
 tutorToken++;
 
 tutorBusy=false;
+
+renderHallLesson();
+
+return;
+
+}
+
+if(hallQzOn){
+
+hallQzOn=false;
+
+hallQzToken++;
 
 renderHallLesson();
 
@@ -4258,6 +4368,7 @@ hallCurrentIdx=null;
 hallTutorOn=false;
 
 hallExOn=false;
+hallQzOn=false;
 
 document.getElementById('hallBody').classList.remove('tutor-mode');
 
@@ -4352,6 +4463,8 @@ hallTutorOn=false;
 
 hallExOn=false;
 
+hallQzOn=false;
+
 document.getElementById('hallBody').classList.remove('tutor-mode');
 
 const group=hallModel.groups[l.gi];
@@ -4378,6 +4491,8 @@ html+='<div class="hall-steps">'+
 html+='<div id="hallExplain"></div>';
 
 html+='<div id="hallTutorCta"></div>';
+
+html+='<div id="hallQuizCta"></div>';
 
 html+='<div class="hall-card"><h4>📌 نبذة الدرس</h4>';
 
@@ -4462,6 +4577,8 @@ body.scrollTop=0;
 hallRenderExplainArea();
 
 hallRenderTutorCta();
+
+hallRenderQuizCta();
 
 }
 
@@ -6924,6 +7041,341 @@ st.leaderboard.map((row, idx) =>
 '<td>' + escapeHTML(row.date) + '</td></tr>'
 ).join('') +
 '</tbody></table>';
+}
+
+
+
+/* ===== الاختبارات الذكية: مدمجة مع الحفاظ على ميزات المنصة الأساسية ===== */
+function qzKey(l){return 'almuallim_quiz_'+hallBookId+'_'+l.key;}
+
+function qzLoad(l){
+try{const r=localStorage.getItem(qzKey(l));return r?JSON.parse(r):null;}catch(e){return null;}
+}
+
+function qzSave(l){
+try{localStorage.setItem(qzKey(l),JSON.stringify(hallQz));}catch(e){}
+}
+
+function qzCfgLoad(){
+try{return JSON.parse(localStorage.getItem('almuallim_quiz_cfg')||'{}')||{};}catch(e){return {};}
+}
+
+function hallRenderQuizCta(){
+const area=document.getElementById('hallQuizCta');
+const l=tutorCurLesson();
+if(!area||!l) return;
+const saved=qzLoad(l);
+const prog=hallProg[l.key]||{};
+const cfg=qzCfgLoad();
+const count=cfg.count||8,level=cfg.level||'متنوع';
+const opt=(v,cur,txt)=>'<option value="'+v+'"'+(String(v)===String(cur)?' selected':'')+'>'+txt+'</option>';
+let info='';
+if(prog.quiz){
+info='<p>آخر نتيجة: <strong>'+prog.quiz.last+'%</strong> • أفضل نتيجة: '+prog.quiz.best+'% • المحاولات: '+prog.quiz.attempts+
+((prog.quiz.weak&&prog.quiz.weak.length)?'<br>مفاهيم تحتاج مراجعة: '+escapeHTML(prog.quiz.weak.join('، ')):'')+'</p>';
+}
+const inprog=saved&&!saved.finished&&saved.questions&&saved.questions.length;
+const done=saved&&saved.finished;
+area.innerHTML='<div class="hall-cta"><p>📝 اختبار الدرس: أسئلة متنوعة (اختيار من متعدد، صح وخطأ، أكمل الفراغ) تُصحَّح فوراً وآلياً، ثم تراجع ما أخطأت فيه.</p>'+info+
+(inprog?'<button class="primary-btn" onclick="hallQuizResume()">▶ تابع اختبارك ('+qzAnsweredCount(saved)+' من '+saved.questions.length+')</button><p style="margin-top:10px">أو ابدأ اختباراً جديداً:</p>':'')+
+'<div class="qz-cfg"><label>عدد الأسئلة<select id="qzCount">'+opt(5,count,'5 أسئلة')+opt(8,count,'8 أسئلة')+opt(10,count,'10 أسئلة')+'</select></label>'+
+'<label>المستوى<select id="qzLevel">'+opt('متنوع',level,'متنوع')+opt('سهل',level,'سهل')+opt('متوسط',level,'متوسط')+opt('متقدم',level,'متقدم')+'</select></label></div>'+
+'<button class="primary-btn gold-btn" onclick="hallQuizStart()">'+(inprog?'🔄 اختبار جديد':'▶ ابدأ الاختبار')+'</button>'+
+(done?'<button class="secondary-btn" style="width:100%;margin-top:8px" onclick="hallQuizReview()">👁️ عرض نتيجة آخر اختبار</button>':'')+'</div>';
+}
+
+function hallQuizResume(){
+const l=tutorCurLesson();
+const saved=l&&qzLoad(l);
+if(!saved) return;
+hallQz=saved;
+hallQzToken++;
+qzEnter();
+}
+
+function hallQuizReview(){
+const l=tutorCurLesson();
+const saved=l&&qzLoad(l);
+if(!saved) return;
+hallQz=saved;
+hallQzToken++;
+qzEnter();
+}
+
+function qzEnter(){
+hallQzOn=true;
+hallTutorOn=false;
+hallExOn=false;
+document.getElementById('hallBody').classList.remove('tutor-mode');
+renderHallQuiz();
+}
+
+function hallQuizStart(){
+const c=document.getElementById('qzCount'),v=document.getElementById('qzLevel');
+qzGenerate(parseInt(c&&c.value,10)||8,(v&&v.value)||'متنوع');
+}
+
+async function qzGenerate(count,level){
+if(hallQzBusy) return;
+const l=tutorCurLesson();
+const book=books.find(b=>b.id===hallBookId);
+if(!l||!book) return;
+const baseUrl=getAIProxyUrl();
+if(!baseUrl){showToast('اربط الخادم الذكي أولاً');return;}
+const ctx=hallLessonContext(book,l);
+if(!ctx){showToast('لا يوجد نص مقروء لصفحات هذا الدرس في التحليل');return;}
+try{localStorage.setItem('almuallim_quiz_cfg',JSON.stringify({count,level}));}catch(e){}
+const prog=hallProg[l.key]||{};
+const exclude=(prog.quiz&&prog.quiz.seen)||[];
+hallQzBusy=true;
+hallQzToken++;
+const token=hallQzToken,myIdx=hallCurrentIdx;
+const area=document.getElementById('hallQuizCta')||document.getElementById('hallBody');
+const inQuiz=hallQzOn;
+if(!inQuiz) area.innerHTML='<div class="hall-cta"><p>⏳ جارٍ إعداد الاختبار من نص الدرس... قد يستغرق ذلك نحو 20 ثانية</p></div>';
+else document.getElementById('hallBody').innerHTML='<div class="hall-cta"><p>⏳ جارٍ إعداد اختبار جديد... قد يستغرق ذلك نحو 20 ثانية</p></div>';
+try{
+const res=await fetchWithRetry(baseUrl+'/api/generate-quiz',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+bookName:book.name,
+subject:book.subject||'',
+grade:book.grade||'',
+lesson:l.title,
+lessonPages:[l.startPage,l.endPage],
+rules:l.rules,
+examples:l.examples,
+lessonContext:ctx,
+count,
+difficulty:level,
+exclude
+})
+},3);
+const data=await res.json();
+if(data&&data.error) throw new Error(data.error);
+if(!Array.isArray(data.questions)||data.questions.length<3) throw new Error('عدد الأسئلة غير كاف');
+if(token!==hallQzToken||hallCurrentIdx!==myIdx) return;
+hallQz={v:1,cfg:{count,level},questions:data.questions,answers:{},idx:0,finished:false,createdAt:new Date().toISOString()};
+qzSave(l);
+qzEnter();
+}catch(err){
+console.error(err);
+if(token===hallQzToken&&hallCurrentIdx===myIdx){
+if(hallQzOn){renderHallQuizError(err);}
+else{
+area.innerHTML='<div class="ai-box-orange">تعذر إعداد الاختبار ('+escapeHTML(err.message||'خطأ')+').</div>';
+setTimeout(()=>{hallRenderQuizCta();},2500);
+}
+}
+}finally{
+hallQzBusy=false;
+}
+}
+
+function renderHallQuizError(err){
+document.getElementById('hallBody').innerHTML='<div class="ai-box-orange">تعذر إعداد الاختبار ('+escapeHTML(err.message||'خطأ')+').</div>'+
+'<div class="hall-actions"><button class="primary-btn" onclick="hallQuizNew()">🔄 إعادة المحاولة</button><button class="secondary-btn" onclick="hallBack()">→ العودة للدرس</button></div>';
+}
+
+function hallQuizNew(){
+const cfg=(hallQz&&hallQz.cfg)||qzCfgLoad();
+qzGenerate(cfg.count||8,cfg.level||'متنوع');
+}
+
+function qzNorm(t){return tutorNormAr(t);}
+
+function qzStem(t){
+return qzNorm(t).split(' ').filter(Boolean).map(w=>{
+let x=w;
+if(x.length>3&&/^[وفبلك]/.test(x)) x=x.slice(1);
+if(x.length>3&&x.startsWith('ال')) x=x.slice(2);
+return x;
+}).join(' ');
+}
+
+function qzTypeLabel(q){
+return {mcq:'اختيار من متعدد',tf:'صح وخطأ',fill:'أكمل الفراغ'}[q.type]||'سؤال';
+}
+
+function qzAnswerText(q,a){
+if(a===undefined||a===null||a==='') return 'لم تجب';
+if(q.type==='mcq') return q.choices[a]||'لم تجب';
+if(q.type==='tf') return a===true?'√ صحيحة':'× خاطئة';
+return String(a);
+}
+
+function qzCorrectText(q){
+if(q.type==='mcq') return q.choices[q.answerIndex];
+if(q.type==='tf') return q.answer?'√ صحيحة':'× خاطئة';
+return q.answer;
+}
+
+function qzIsCorrect(q,a){
+if(a===undefined||a===null||a==='') return false;
+if(q.type==='mcq') return a===q.answerIndex;
+if(q.type==='tf') return a===q.answer;
+if(q.type==='fill') return qzFillMatch(q,String(a));
+return false;
+}
+
+function qzAnsweredCount(s){
+return s.questions.filter((q,i)=>{const a=s.answers[i];return a!==undefined&&a!==null&&a!=='';}).length;
+}
+
+function renderHallQuiz(){
+const l=tutorCurLesson();
+const s=hallQz;
+if(!l||!s) return;
+if(s.finished){renderQuizResult();return;}
+const n=s.questions.length;
+const q=s.questions[s.idx];
+const a=s.answers[s.idx];
+document.getElementById('hallTitle').textContent='📝 اختبار الدرس';
+document.getElementById('hallBackBtn').textContent='→ الدرس';
+const esc=escapeHTML;
+let html='<div class="tutor-top" style="border-radius:12px;margin-bottom:10px">سؤال '+(s.idx+1)+' من '+n+' • أجبت عن '+qzAnsweredCount(s)+'</div>'+
+'<div class="hall-bar light"><span style="width:'+Math.round(((s.idx+1)/n)*100)+'%"></span></div>';
+html+='<div class="ex-card"><span class="q-chip">'+qzTypeLabel(q)+'</span> <span class="q-chip" style="background:#eef1f8;color:#55607a">'+esc(q.level||'')+'</span><div style="margin-top:6px;font-weight:700">'+
+esc(fixMarks(q.type==='tf'?q.statement:q.question))+'</div></div>';
+if(q.type==='mcq'){
+html+=q.choices.map((c,i)=>'<button class="qz-choice'+(a===i?' sel':'')+'" onclick="qzPick('+i+')">'+['أ','ب','ج','د'][i]+') '+esc(fixMarks(c))+'</button>').join('');
+}else if(q.type==='tf'){
+html+='<div class="qz-tf"><button class="'+(a===true?'sel-ok':'')+'" onclick="qzPick(true)">√ صحيحة</button><button class="'+(a===false?'sel-no':'')+'" onclick="qzPick(false)">× خاطئة</button></div>';
+}else{
+html+='<input class="qz-fill" id="qzFill" type="text" maxlength="60" placeholder="اكتب الكلمة الناقصة" value="'+esc(a||'')+'" oninput="qzFillInput(this.value)">';
+}
+html+='<div class="ex-nav">'+
+(s.idx>0?'<button class="secondary-btn" onclick="qzGo(-1)">→ السابق</button>':'')+
+(s.idx<n-1?'<button class="primary-btn" onclick="qzGo(1)">التالي ←</button>':'<button class="primary-btn gold-btn" onclick="qzFinish()">🏁 إنهاء الاختبار</button>')+'</div>';
+const body=document.getElementById('hallBody');
+body.innerHTML=html;
+body.scrollTop=0;
+}
+
+function qzPick(v){
+const l=tutorCurLesson();
+if(!l||!hallQz||hallQz.finished) return;
+hallQz.answers[hallQz.idx]=v;
+qzSave(l);
+renderHallQuiz();
+}
+
+function qzFillInput(v){
+const l=tutorCurLesson();
+if(!l||!hallQz||hallQz.finished) return;
+hallQz.answers[hallQz.idx]=v;
+qzSave(l);
+}
+
+function qzFillMatch(q,a){
+const given=qzStem(a);
+if(!given) return false;
+const targets=[q.answer].concat(q.accept||[]).map(qzStem).filter(Boolean);
+return targets.some(t=>t===given||(t.length>=5&&given.length>=5&&qzEdit1(t,given)));
+}
+
+function qzGo(d){
+const l=tutorCurLesson();
+if(!l||!hallQz) return;
+hallQz.idx=Math.max(0,Math.min(hallQz.questions.length-1,hallQz.idx+d));
+qzSave(l);
+renderHallQuiz();
+}
+
+function qzFinish(){
+const l=tutorCurLesson();
+const s=hallQz;
+if(!l||!s||s.finished) return;
+const un=s.questions.length-qzAnsweredCount(s);
+if(un>0&&!confirm('بقي '+un+' سؤال بلا إجابة وسيُحتسب خاطئاً. هل تريد إنهاء الاختبار؟')) return;
+let correct=0;
+const weak=[];
+s.questions.forEach((q,i)=>{
+if(qzIsCorrect(q,s.answers[i])) correct++;
+else if(q.concept) weak.push(q.concept);
+});
+const total=s.questions.length;
+const pct=Math.round(100*correct/total);
+s.finished=true;
+s.result={correct,total,pct,weak:Array.from(new Set(weak)),at:new Date().toISOString()};
+qzSave(l);
+const prog=hallProg[l.key]||{status:'started'};
+if(!prog.status||prog.status==='new') prog.status='started';
+const prev=prog.quiz||{};
+const seen=((prev.seen||[]).concat(s.questions.map(q=>String(q.question||q.statement).slice(0,160)))).slice(-40);
+prog.quiz={attempts:(prev.attempts||0)+1,best:Math.max(prev.best||0,pct),last:pct,weak:s.result.weak,lastAt:s.result.at,seen};
+hallProg[l.key]=prog;
+hallSaveProgress();
+renderQuizResult();
+}
+
+function renderQuizResult(){
+const l=tutorCurLesson();
+const s=hallQz;
+if(!l||!s||!s.result) return;
+const r=s.result;
+const esc=escapeHTML;
+document.getElementById('hallTitle').textContent='📝 نتيجة الاختبار';
+document.getElementById('hallBackBtn').textContent='→ الدرس';
+const cls=r.pct>=85?'ex-b-correct':(r.pct>=60?'ex-b-partial':'ex-b-wrong');
+const label=r.pct>=85?'ممتاز! تتقن هذا الدرس':(r.pct>=60?'جيد، تحتاج إلى مراجعة بسيطة':'تحتاج إلى مراجعة الدرس ثم إعادة الاختبار');
+let html='<div class="ex-banner '+cls+'">النتيجة: <bdi dir="ltr">'+r.pct+'%</bdi> — '+r.correct+' من '+r.total+'<div style="font-size:13px;font-weight:600;margin-top:4px">'+label+'</div></div>';
+if(r.weak&&r.weak.length) html+='<div class="ai-box-gold">📌 مفاهيم تحتاج مراجعة: '+esc(r.weak.join('، '))+'</div>';
+html+='<h4 style="margin:14px 0 6px;font-size:14px">مراجعة الأسئلة</h4>';
+s.questions.forEach((q,i)=>{
+const ok=qzIsCorrect(q,s.answers[i]);
+html+='<div class="ex-part '+(ok?'qz-review-ok':'qz-review-no')+'"><b class="'+(ok?'ok':'no')+'">'+(ok?'✔ صحيحة':'✖ خاطئة')+'</b> <span class="q-chip">'+qzTypeLabel(q)+'</span>'+
+'<div style="margin-top:4px;font-weight:700">'+(i+1)+') '+esc(fixMarks(q.type==='tf'?q.statement:q.question))+'</div>'+
+'<div>إجابتك: '+esc(fixMarks(qzAnswerText(q,s.answers[i])))+'</div>'+
+(ok?'':'<div>الصواب: <strong>'+esc(fixMarks(qzCorrectText(q)))+'</strong></div>')+
+(q.explanation?'<div style="color:#475569">'+esc(fixMarks(q.explanation))+'</div>':'')+
+'<button class="hall-qpage" style="margin-top:6px" onclick="qzReport('+i+')">⚠️ أبلغ عن خطأ في هذا السؤال</button></div>';
+});
+html+='<div class="hall-actions"><button class="secondary-btn" onclick="qzRetake()">🔁 أعد هذه الأسئلة</button><button class="primary-btn gold-btn" onclick="hallQuizNew()">🆕 اختبار جديد بأسئلة جديدة</button></div>'+
+'<div class="hall-actions"><button class="secondary-btn" onclick="hallBack()">→ العودة للدرس</button></div>';
+const body=document.getElementById('hallBody');
+body.innerHTML=html;
+body.scrollTop=0;
+}
+
+function qzRetake(){
+const l=tutorCurLesson();
+if(!l||!hallQz) return;
+hallQz.answers={};
+hallQz.idx=0;
+hallQz.finished=false;
+delete hallQz.result;
+qzSave(l);
+renderHallQuiz();
+}
+
+function qzReport(i){
+const l=tutorCurLesson();
+const book=books.find(b=>b.id===hallBookId);
+if(!l||!book||!hallQz) return;
+const q=hallQz.questions[i];
+try{
+const arr=JSON.parse(localStorage.getItem('almuallim_reports')||'[]');
+arr.push({kind:'quiz',at:new Date().toISOString(),book:book.name,lesson:l.title,question:q,studentAnswer:hallQz.answers[i]});
+localStorage.setItem('almuallim_reports',JSON.stringify(arr.slice(-50)));
+showToast('حُفظ البلاغ على جهازك ✓');
+}catch(e){showToast('تعذر حفظ البلاغ');}
+}
+
+function qzEdit1(a,b){
+if(Math.abs(a.length-b.length)>1) return false;
+let i=0,j=0,edits=0;
+while(i<a.length&&j<b.length){
+if(a[i]===b[j]){i++;j++;continue;}
+edits++;
+if(edits>1) return false;
+if(a.length>b.length) i++;
+else if(a.length<b.length) j++;
+else{i++;j++;}
+}
+edits+=(a.length-i)+(b.length-j);
+return edits<=1;
 }
 
 </script>
