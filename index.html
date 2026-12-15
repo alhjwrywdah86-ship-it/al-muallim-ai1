@@ -1244,6 +1244,151 @@ grid-template-columns:1fr;
   .book-art { animation: none; }
 }
 
+
+/* ===== الهوية الذهبية والزرقاء الموحدة لجميع صفحات المنصة ===== */
+:root{
+  --bg:#f3f5fb;
+  --white:#ffffff;
+  --primary:#17264f;
+  --secondary:#304b9b;
+  --gold:#e6ad35;
+  --text:#17264f;
+  --muted:#596782;
+  --border:#d9dfed;
+  --green:#168866;
+  --red:#c94b4b;
+  --gold-soft:#fff4d5;
+  --blue-soft:#edf2ff;
+}
+body{background:var(--bg);color:var(--text)}
+
+/* العناوين والنصوص الثانوية: تباين أعلى في كل الصفحات */
+.page-section h1,.page-section h2,.page-section h3,.page-section h4,
+.hall h1,.hall h2,.hall h3,.hall h4,
+.gc-stage h1,.gc-stage h2,.gc-stage h3,.gc-stage h4{
+  color:var(--primary);font-weight:900;
+}
+.page-section p,.page-section small,.hall p,.hall small,
+.gc-card p,.gc-hero p,.hall-meta,.hall-book p,.hall-cta p,
+.sidebar-footer,.copyright-footer{
+  color:#596782;
+}
+
+/* البطاقات الأساسية في لوحة التحكم والمكتبة وقاعة الدروس */
+.stat,.book-card,.hall-book,.hall-card,.hall-lesson,.hall-q,
+.analysis-stat,.analysis-list li,.analysis-note,.ai-solution-card,
+.tree-unit,.tree-lesson,.q-item,.ex-card,.ex-part,
+.modal-box,.analysis-box,.reader-header,.reader-footer,
+.gc-card,.gc-stage,.gc-team-box,.gc-leaderboard,
+.qz-cfg,.qz-choice,.qz-fill,.qz-tf button{
+  border:1px solid #d6deef;
+  border-radius:16px;
+  box-shadow:0 5px 16px rgba(23,38,79,.07);
+}
+
+/* شريط علوي وعناوين الصفحات */
+.topbar{border-bottom:1px solid var(--border)}
+.section-title{color:var(--primary);font-weight:900}
+.welcome,.gc-hero{
+  background:linear-gradient(135deg,#17264f 0%,#263f87 58%,#405bb1 100%);
+  border:2px solid rgba(230,173,53,.75);
+  box-shadow:0 9px 22px rgba(23,38,79,.13);
+}
+.welcome h1,.welcome p,.gc-hero h3,.gc-hero p{color:#fff}
+.welcome-badge{background:var(--gold);color:var(--primary);border:1px solid #f6d77e}
+
+/* البطاقات الذهبية الصغيرة للمعلومات والبيانات والتصنيفات */
+.stat small,.hall-chip,.hall-tag,.tag-book,.tag-ext,.q-chip,
+.q-subs,.qz-cfg label,.gc-badge,.analysis-status,
+.lesson-meta-box,.hall-meta,.hall-resume,
+.ex-banner,.tb-summary,.tb-hint,.tb-reveal,
+.analysis-list small,.analysis-stat small{
+  color:#17264f;
+}
+.hall-chip,.hall-tag,.tag-book,.tag-ext,.q-chip,
+.lesson-meta-box,.hall-meta,.hall-resume,
+.analysis-status,.analysis-stat,.analysis-note,
+.analysis-list li,.tb-summary,.tb-hint,.tb-reveal,
+.ex-banner,.ex-part,.q-subs{
+  background:linear-gradient(110deg,#fff9e9,#ffefc2);
+  border:1px solid #d7a83e;
+  border-right:4px solid #e6ad35;
+  border-radius:11px;
+  padding:8px 11px;
+  color:#17264f;
+  font-weight:700;
+}
+
+/* عناصر التفاعل والنماذج في كل الأقسام */
+.form-group label,.gc-selectors label,.qz-cfg label,
+.analysis-head,.hall-title,.hall-lesson h4,.gc-card h4{
+  color:var(--primary);font-weight:800;
+}
+.form-group input,.form-group select,.search,
+.gc-selectors select,.gc-selectors input,
+.qz-cfg select,.qz-fill,.tutor-input textarea,
+.ex-answer,#pageInput{
+  color:#17264f;background:#fff;border:1px solid #cbd5e8;
+  border-radius:12px;
+}
+.form-group input:focus,.form-group select:focus,
+.search:focus,.gc-selectors select:focus,.gc-selectors input:focus,
+.qz-cfg select:focus,.qz-fill:focus,.tutor-input textarea:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,173,53,.18);outline:none;
+}
+.primary-btn,.nav-btn.active,.gc-opt.correct,.qz-choice.sel{
+  background:var(--primary);border-color:var(--gold);color:#fff;
+}
+.gold-btn,.hall-cta .primary-btn,.gc-card:nth-child(4) button{
+  background:linear-gradient(135deg,#e6ad35,#f2c75f);color:#17264f;
+  border:1px solid #c99525;font-weight:900;
+}
+.secondary-btn,.gc-card button,.hall-actions button,.hall-nav button,
+.ex-nav button,.reader-tools button,.reader-footer button{
+  border:1px solid #d4a33a;
+}
+
+/* ألعاب وتحديات ومسابقات */
+.gc-card,.gc-team-box,.gc-leaderboard,.gc-qbox,
+.gc-match-item,.gc-word-chip,.gc-mem-card{
+  background:#fff;border-color:#d6deef;
+}
+.gc-card-icon{background:linear-gradient(135deg,#fff7df,#ffedbd);border:1px solid #e0b44d;border-radius:14px}
+.gc-badge.gold{background:var(--gold);color:var(--primary)}
+.gc-leaderboard th{background:#fff1c9;color:var(--primary)}
+.gc-opt,.gc-match-item,.gc-word-chip{color:var(--primary)}
+
+/* الاختبارات الذكية ومراجعة الإجابات */
+.qz-cfg{background:#fff4d5;padding:12px}
+.qz-choice{background:#fff;color:var(--primary)}
+.qz-choice.sel{background:#edf2ff;border:2px solid var(--gold);color:var(--primary)}
+.qz-tf button{background:#fff;color:var(--primary)}
+.qz-review-ok{background:#e9f8f1;border-right:5px solid #168866}
+.qz-review-no{background:#fff0ed;border-right:5px solid #c94b4b}
+
+/* عارض الكتاب والنوافذ */
+.reader,.modal,.analysis-modal{color:var(--text)}
+.reader-header,.reader-footer,.modal-header,.analysis-head{
+  background:linear-gradient(100deg,#17264f,#304b9b);color:#fff;
+}
+.reader-header h3,.reader-header span,.analysis-head h3{color:#fff}
+.close-btn{background:var(--gold);color:var(--primary);border:1px solid #d19d2b}
+
+/* الشريط الجانبي */
+.sidebar{background:linear-gradient(180deg,#142247,#203875 75%,#17264f);border-left:2px solid rgba(230,173,53,.65)}
+.nav-btn.active,.nav-btn:hover{background:rgba(230,173,53,.18);border-right:4px solid var(--gold);color:#fff}
+
+/* تحسين وضوح النصوص على الهواتف */
+@media(max-width:800px){
+  .page-section p,.page-section small,.hall p,.hall small,
+  .gc-card p,.gc-hero p,.hall-meta,.hall-book p{color:#52617c}
+  .stat,.book-card,.hall-book,.hall-card,.hall-lesson,.gc-card{box-shadow:0 4px 13px rgba(23,38,79,.07)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .stat,.gc-card,.hall-card,.hall-lesson{transition:box-shadow .2s ease,transform .2s ease}
+  .stat:hover,.gc-card:hover,.hall-card:hover,.hall-lesson:hover{box-shadow:0 8px 20px rgba(23,38,79,.12)}
+}
+
 </style>
 </head>
 <body>
