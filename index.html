@@ -4395,16 +4395,17 @@ const s=hallStatus(key);
 if(s==='done') return 100;
 if(s==='started'){
 const p=hallProg[key]||{};
-let pc=30+(p.explained?20:0)+(p.tutored?20:0);
+let pc=20+(p.explained?15:0)+(p.tutored?15:0);
 if(p.ex&&hallModel){
 if(!hallModel.byKey) hallModel.byKey=new Map(hallModel.flat.map(x=>[x.key,x]));
 const l=hallModel.byKey.get(key);
 if(l&&l.questions.length){
 let solved=0;
 l.questions.forEach(q=>{const r=p.ex[questionKey(q)];if(r&&(r.best||0)>=60) solved++;});
-pc+=Math.round(30*solved/l.questions.length);
+pc+=Math.round(25*solved/l.questions.length);
 }
 }
+if(p.quiz&&p.quiz.best) pc+=Math.round(25*Math.min(1,p.quiz.best/70));
 return Math.min(99,pc);
 }
 return 0;
@@ -4841,7 +4842,7 @@ const st=hallExStats(l);
 const firstTodo=Math.max(0,l.questions.findIndex(q=>!(exMap[questionKey(q)]&&(exMap[questionKey(q)].best||0)>=60)));
 
 html+='<p style="font-size:12px;color:var(--muted);margin:0 0 8px">حللت '+st.solved+' من '+st.total+' تدريباً'+(st.attempted?' • متوسط نتائجك '+st.avg+'%':'')+'</p>'+
-'<button class="primary-btn gold-btn" style="width:100%;margin-bottom:8px" onclick="hallOpenExercise('+firstTodo+')">▶ '+(st.attempted?'تابع تدريبات الدرس':'ابدأ تدريبات الدرس')+'</button>';
+'<button class="primary-btn gold-btn" style="width:100%;margin-bottom:8px" onclick="hallOpenExercise('+firstTodo+')">▶ '+(st.attempted?'تابع تدريبات الدرس':'ابدأ تدريبات الدرس')+'</button>'+(st.attempted?'<button class="secondary-btn" style="width:100%;margin-bottom:8px" onclick="hallExResetLesson()">🗑️ تصفير نتائج تدريبات الدرس</button>':'');
 
 l.questions.forEach((q,qi)=>{
 
@@ -4892,6 +4893,31 @@ hallRenderTutorCta();
 
 hallRenderQuizCta();
 
+}
+
+/* ===== تصفير نتائج التدريبات (لحذف النتائج القديمة المبالغ فيها) ===== */
+
+function hallExResetOne(){
+const l=tutorCurLesson();
+const q=l&&l.questions[hallExIdx];
+if(!l||!q) return;
+if(!confirm('سيُحذف سجل محاولاتك وأفضل نتيجة لهذا التدريب. هل تريد المتابعة؟')) return;
+const p=hallProg[l.key];
+if(p&&p.ex) delete p.ex[questionKey(q)];
+hallSaveProgress();
+showToast('تم تصفير نتيجة هذا التدريب');
+renderHallExercise();
+}
+
+function hallExResetLesson(){
+const l=tutorCurLesson();
+if(!l) return;
+if(!confirm('سيُحذف سجل كل تدريبات هذا الدرس. هل تريد المتابعة؟')) return;
+const p=hallProg[l.key];
+if(p) p.ex={};
+hallSaveProgress();
+showToast('تم تصفير نتائج تدريبات الدرس');
+renderHallLesson();
 }
 
 /* ===== التدريبات الذكية والتصحيح التفاعلي (المرحلة الثانية - الخطوة 4) ===== */
@@ -4954,7 +4980,7 @@ let html='<div class="ex-card"><span class="q-num">'+escapeHTML(q.num)+'</span>'
 '<div style="margin-top:6px"><small style="color:var(--muted)">صفحة '+q.page+'</small> <button class="hall-qpage" onclick="hallOpenBookPage('+q.page+')">📖 افتح الصفحة</button></div></div>';
 html+=hallExSourceHTML(l,q,subs);
 
-if(prev) html+='<p style="font-size:12px;color:var(--muted)">محاولاتك السابقة: '+prev.attempts+' • أفضل نتيجة: '+(prev.best||0)+'%</p>';
+if(prev) html+='<p style="font-size:12px;color:var(--muted)">محاولاتك السابقة: '+prev.attempts+' • أفضل نتيجة: '+(prev.best||0)+'%</p><button class="secondary-btn" style="margin:0 0 8px" onclick="hallExResetOne()">🗑️ تصفير نتيجة هذا التدريب</button>';
 if(tf){
 html+='<div class="ex-card"><strong>حدّد √ أو × لكل عبارة:</strong>'+subs.map((x,i)=>
 '<div class="ex-tf"><span>'+(i+1)+') '+escapeHTML(fixMarks(x))+'</span>'+
