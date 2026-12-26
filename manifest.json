@@ -43,7 +43,7 @@
   "type": "image/jpeg",
   "form_factor": "narrow",
   "label": "الصفحة الرئيسية - العرض الأول"
-  }
+  }, 
     {
       "src": "./screenshots/screenshot-home-02.png",
       "type": "image/png",
