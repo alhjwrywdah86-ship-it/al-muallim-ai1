@@ -1,0 +1,13 @@
+{
+  "background_color": "#071422",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "المدرس الذكي | AL-MUALLIM AI",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "المدرس الذكي",
+  "start_url": "/",
+  "theme_color": "#071421",
+  "id": "https://alhjwrywdah86-ship-it.github.io/al-muallim-ai1/",
+  "description": "منصة تعليمية تفاعلية تحوّل الكتب المدرسية إلى تجارب تعليمية ذكية باستخدام الذكاء الاصطناعي."
+}
