@@ -1,13 +1,41 @@
+
 {
-  "background_color": "#071422",
-  "dir": "ltr",
-  "display": "standalone",
-  "name": "المدرس الذكي | AL-MUALLIM AI",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "المدرس الذكي",
-  "start_url": "/",
-  "theme_color": "#071421",
   "id": "https://alhjwrywdah86-ship-it.github.io/al-muallim-ai1/",
-  "description": "منصة تعليمية تفاعلية تحوّل الكتب المدرسية إلى تجارب تعليمية ذكية باستخدام الذكاء الاصطناعي."
+  "name": "المدرس الذكي | AL-MUALLIM AI",
+  "short_name": "المدرس الذكي",
+  "description": "منصة تعليمية تفاعلية تحوّل الكتب المدرسية إلى تجارب تعليمية ذكية باستخدام الذكاء الاصطناعي.",
+  "dir": "rtl",
+  "lang": "ar",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#071422",
+  "theme_color": "#071422",
+  "icons": [
+    {
+      "src": "./al-muallim-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./al-muallim-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./al-muallim-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./al-muallim-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
