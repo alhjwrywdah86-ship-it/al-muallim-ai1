@@ -38,12 +38,12 @@
     }
   ],
   "screenshots": [
-    {
-      "src": "./screenshots/screenshot-home-01.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "الصفحة الرئيسية - العرض الأول"
-    },
+  {
+  "src": "./screenshots/screenshot-home-01.jpg",
+  "type": "image/jpeg",
+  "form_factor": "narrow",
+  "label": "الصفحة الرئيسية - العرض الأول"
+  }
     {
       "src": "./screenshots/screenshot-home-02.png",
       "type": "image/png",
