@@ -1,85 +1,89 @@
 {
-  "id": "https://alhjwrywdah86-ship-it.github.io/al-muallim-ai1/",
-  "name": "المدرس الذكي | AL-MUALLIM AI",
-  "short_name": "المدرس الذكي",
-  "description": "منصة تعليمية تفاعلية تحوّل الكتب المدرسية إلى تجارب تعليمية ذكية باستخدام الذكاء الاصطناعي.",
-  "dir": "rtl",
-  "lang": "ar",
-  "display": "standalone",
-  "orientation": "any",
-  "start_url": "./",
-  "scope": "./",
-  "background_color": "#071422",
-  "theme_color": "#071422",
-  "icons": [
-    {
-      "src": "./al-muallim-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./al-muallim-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./al-muallim-maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./al-muallim-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-  {
-  "src": "./screenshots/screenshot-home-01.jpg",
-  "type": "image/jpeg",
-  "form_factor": "narrow",
-  "label": "الصفحة الرئيسية - العرض الأول"
-  }, 
-    {
-      "src": "./screenshots/screenshot-home-02.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "الصفحة الرئيسية - العرض الثاني"
-    },
-    {
-      "src": "./screenshots/screenshot-library.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "المكتبة التعليمية"
-    },
-    {
-      "src": "./screenshots/screenshot-challenges.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "التحديات والمسابقات"
-    },
-    {
-      "src": "./screenshots/screenshot-games.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "الألعاب التعليمية الذكية"
-    },
-    {
-      "src": "./screenshots/screenshot-tutor.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "الشرح التفاعلي والمعلم الذكي"
-    },
-    {
-      "src": "./screenshots/screenshot-quizzes.png",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "الاختبارات الذكية"
-    }
-  ]
+"id": "https://alhjwrywdah86-ship-it.github.io/al-muallim-ai1/",
+"name": "المدرس الذكي | AL-MUALLIM AI",
+"short_name": "المدرس الذكي",
+"description": "منصة تعليمية تفاعلية تحوّل الكتب المدرسية إلى تجارب تعليمية ذكية باستخدام الذكاء الاصطناعي.",
+"dir": "rtl",
+"lang": "ar",
+"display": "standalone",
+"orientation": "any",
+"start_url": "./",
+"scope": "./",
+"background_color": "#071422",
+"theme_color": "#071422",
+"icons": [
+{
+"src": "./al-muallim-icon-192.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "./al-muallim-icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "./al-muallim-maskable-192.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "maskable"
+},
+{
+"src": "./al-muallim-maskable-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "maskable"
 }
-
+],
+"screenshots": [
+{
+"src": "./screenshots/screenshot-home-01.jpg",
+"type": "image/jpeg",
+"form_factor": "narrow",
+"label": "الصفحة الرئيسية - العرض الأول"
+},
+{
+"src": "./screenshots/screenshot-home-02.png",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "الصفحة الرئيسية - العرض الثاني"
+},
+{
+"src": "./screenshots/screenshot-library.png",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "المكتبة التعليمية"
+},
+{
+"src": "./screenshots/screenshot-challenges.png",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "التحديات والمسابقات"
+},
+{
+"src": "./screenshots/screenshot-games.png",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "الألعاب التعليمية الذكية"
+},
+{
+"src": "./screenshots/screenshot-tutor.png",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "الشرح التفاعلي والمعلم الذكي"
+},
+{
+"src": "./screenshots/screenshot-quizzes.png",
+"type": "image/png",
+"form_factor": "narrow",
+"label": "الاختبارات الذكية"
+}
+],
+"categories": [
+"books",
+"education",
+"games"
+]
+}
